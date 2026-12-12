@@ -27,8 +27,11 @@ exists so that whoever builds the landing page knows **what they are selling**.
 > underneath** — the low-level writer is hand-rolled, and text is laid out with real Adobe **AFM font
 > metrics**, so word-wrapping/kerning are _computed_, not guessed.
 
-**Status: beta — published.** All six packages are live on npm:
-`@jasy/pdf` · `@jasy/vue` · `@jasy/react` · `@jasy/e-invoice` · `@jasy/nuxt` · `@jasy/cli`. **Do not hard-code version
+**Status: 1.0 release candidate — published.** All seven packages are live on npm (`latest` = the rc):
+`@jasy/pdf` · `@jasy/vue` · `@jasy/react` · `@jasy/angular` · `@jasy/e-invoice` · `@jasy/nuxt` · `@jasy/cli`.
+Made by Florian Heuberger / **FH SoftDev** (https://fh-softdev.de); jasy is the e-invoice engine in
+**Ährwerk** (https://aehrwerk.de), FH SoftDev's bakery software (pre-launch: never claim "in production").
+Both are linked in the footer, the home e-invoice section, the invoicing docs, JSON-LD and `llms.txt`. **Do not hard-code version
 numbers in copy** — the hero reads them live from the registry (`server/api/version.get.ts`), and every
 number written into a file here has gone stale within weeks. The engine renders **in the browser as
 well as in Node**.
