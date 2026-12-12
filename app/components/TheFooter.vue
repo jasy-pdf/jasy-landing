@@ -82,7 +82,22 @@ const columns = computed<FooterColumn[]>(() => [
         class="mt-10 flex flex-col gap-3 border-t border-brand-100 pt-6 sm:mt-12 sm:flex-row sm:items-center sm:justify-between dark:border-white/10"
       >
         <p class="font-mono text-xs text-brand-900/50 dark:text-white/45">
-          © {{ year }} Florian Heuberger · {{ t("footer.license") }}
+          © {{ year }} Florian Heuberger · {{ t("footer.license") }} · {{ t("footer.by") }}
+          <a
+            href="https://fh-softdev.de"
+            target="_blank"
+            rel="noopener"
+            class="underline decoration-brand-300 underline-offset-2 hover:text-brand-600 dark:hover:text-brand-300"
+            >FH SoftDev</a
+          >
+          · {{ t("footer.aehrwerk") }}
+          <a
+            href="https://aehrwerk.de"
+            target="_blank"
+            rel="noopener"
+            class="underline decoration-brand-300 underline-offset-2 hover:text-brand-600 dark:hover:text-brand-300"
+            >Ährwerk</a
+          >
         </p>
         <p class="font-mono text-xs text-brand-900/50 dark:text-white/45">
           {{ t("footer.built") }}

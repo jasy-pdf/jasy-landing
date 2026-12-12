@@ -90,6 +90,30 @@ const points = computed(() => [
       <p class="mt-4 max-w-2xl text-lg leading-relaxed text-brand-900/70 dark:text-white/65">
         {{ t("home.einvoice.lead") }}
       </p>
+      <i18n-t
+        keypath="home.einvoice.inUse"
+        tag="p"
+        class="mt-3 max-w-2xl text-base leading-relaxed text-brand-900/70 dark:text-white/65"
+      >
+        <template #app>
+          <a
+            href="https://aehrwerk.de"
+            target="_blank"
+            rel="noopener"
+            class="font-semibold text-brand-700 underline decoration-brand-300 underline-offset-2 hover:text-brand-900 dark:text-brand-300 dark:hover:text-white"
+            >Ährwerk</a
+          >
+        </template>
+        <template #company>
+          <a
+            href="https://fh-softdev.de"
+            target="_blank"
+            rel="noopener"
+            class="font-semibold text-brand-700 underline decoration-brand-300 underline-offset-2 hover:text-brand-900 dark:text-brand-300 dark:hover:text-white"
+            >FH SoftDev</a
+          >
+        </template>
+      </i18n-t>
 
       <div class="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2">
         <NuxtLink

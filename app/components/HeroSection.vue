@@ -6,7 +6,7 @@ const to = useLocalizedTo();
 // Live @jasy/pdf version from npm (cached server-side for an hour). Lazy so the hero never blocks the
 // page render on the registry; the template only appends the version once it has loaded. The wording
 // follows the version too - a stable release should not keep announcing itself as a pre-release.
-const { version, prerelease } = useRelease();
+const { version, prerelease, stage } = useRelease();
 
 const copied = ref(false);
 async function copyInstall() {
@@ -57,7 +57,12 @@ const pills = computed(() => [
               />
               <span class="relative inline-flex size-2 rounded-full bg-accent-400" />
             </span>
-            {{ prerelease ? t("home.hero.prerelease") : t("home.hero.stable")
+            {{
+              stage === "rc"
+                ? t("home.hero.rc")
+                : prerelease
+                  ? t("home.hero.prerelease")
+                  : t("home.hero.stable")
             }}<span v-if="version"> · v{{ version }}</span>
           </div>
 

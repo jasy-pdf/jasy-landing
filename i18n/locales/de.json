@@ -49,6 +49,8 @@
     "imprint": "Impressum",
     "privacy": "Datenschutz",
     "license": "MIT-Lizenz",
+    "by": "Ein Open-Source-Projekt von",
+    "aehrwerk": "Die E-Rechnungs-Engine in",
     "built": "Gebaut mit Nuxt · eigene Schriften · keine Tracker",
     "compare": "jasy und react-pdf"
   },
@@ -90,6 +92,7 @@
   "home": {
     "hero": {
       "prerelease": "Vorabversion",
+      "rc": "Release Candidate",
       "stable": "stabil",
       "label1": "PDF-Engine",
       "label2": "E-Rechnung",
@@ -145,7 +148,8 @@
       "p2Text": "PDF/A-3 mit dem EN-16931-XML darin, oder das XML allein - CII oder UBL, ein Schalter.",
       "p3Title": "Ihre Daten bleiben bei Ihnen",
       "p3Text": "Kein Dienst, kein Upload, kein Java. Es läuft in Ihrem Node-Prozess, direkt bei Ihren Daten.",
-      "mandate": "Deutschland: Pflicht ab 2027"
+      "mandate": "Deutschland: Pflicht ab 2027",
+      "inUse": "jasy ist die E-Rechnungs-Engine in {app}, der Bäckerei-Software von {company}: XRechnung für Behörden, ZUGFeRD für Firmen."
     },
     "trust": {
       "label": "warum Sie uns trauen können",
@@ -265,8 +269,8 @@
       "bidiTitle": "Unser eigenes Bidi",
       "bidiText": "Hebräisch und Arabisch stehen schon in der richtigen Reihenfolge. Die UAX-#9-Bibliothek dahinter wurde seit 2023 nicht mehr angefasst und bringt keine Typen mit, deshalb wird sie unsere eigene."
     },
-    "title": "jasy - PDFs und E-Rechnungen (XRechnung, ZUGFeRD) in TypeScript",
-    "description": "Deklarative PDFs - in Node oder im Browser, als Funktionen, Vue- oder React-Komponenten, in Angular - und konforme E-Rechnungen nach XRechnung und ZUGFeRD, geprüft mit KoSIT und veraPDF. Reines TypeScript, kein Headless-Browser, kein Java."
+    "title": "jasy - Open-Source-PDFs und E-Rechnungen (XRechnung, ZUGFeRD) in TypeScript",
+    "description": "Open Source (MIT) und kostenlos: deklarative PDFs in Node oder im Browser - als Funktionen, Vue- oder React-Komponenten, in Angular oder Nuxt - und konforme E-Rechnungen nach XRechnung und ZUGFeRD, geprüft mit KoSIT und veraPDF. Reines TypeScript, kein Headless-Browser, kein Java."
   },
   "showroom": {
     "cards": {
@@ -442,7 +446,7 @@
   },
   "erechnung": {
     "title": "E-Rechnungspflicht 2025, 2027, 2028: XRechnung und ZUGFeRD erstellen und prüfen",
-    "description": "Seit 2025 müssen Unternehmen E-Rechnungen empfangen, ab 2027 und 2028 auch ausstellen. Was gilt, welche Formate zählen, welche Ausnahmen es gibt - und wie Sie XRechnung und ZUGFeRD in TypeScript erzeugen und prüfen.",
+    "description": "Seit 2025 müssen Unternehmen E-Rechnungen empfangen, ab 2027 und 2028 auch ausstellen. Was gilt, welche Formate zählen, welche Ausnahmen es gibt - und wie Sie XRechnung und ZUGFeRD mit der Open-Source-Bibliothek jasy in Node.js und TypeScript erzeugen und prüfen.",
     "h1": "Die E-Rechnungspflicht: was ab 2025, 2027 und 2028 gilt",
     "lead": "Rechnungen zwischen Unternehmen in Deutschland werden elektronisch - nicht als PDF im Anhang, sondern als strukturierte Daten nach der europäischen Norm EN 16931. Hier steht, was das Gesetz verlangt, ab wann, für wen - und wie Sie gültige XRechnungen und ZUGFeRD-Rechnungen selbst erzeugen und prüfen.",
     "asOf": "Stand: 6. November 2026 · Quellen am Ende der Seite",
@@ -614,7 +618,7 @@
       "Beide zeichnen eine SVG-Datei über die Image-Komponente.",
       "Beide schreiben PDF/A-3b - react-pdf, sobald Sie einen eingebetteten Font registrieren; mit seinem Standard-Font lässt veraPDF es durchfallen.",
       "Beide erzeugen zweimal dieselben Bytes - react-pdf, wenn Sie creationDate festsetzen.",
-      "react-pdf hat Jahre im Produktiveinsatz und eine große Community. jasy ist in der Beta."
+      "react-pdf hat Jahre im Produktiveinsatz und eine große Community. jasy ist ein Release Candidate für 1.0."
     ],
     "dropped": "Behauptungen, die wir früher gemacht haben und nach dem Nachmessen gestrichen haben: react-pdf lehnt einen borderRadius in Prozent inzwischen ab, statt ihn falsch zu zeichnen, und zeichnet SVG über seine Image-Komponente.",
     "benchmark": "Zum Benchmark",

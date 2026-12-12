@@ -26,7 +26,7 @@ Daten verlassen nie Ihren Rechner.
 
 ## Installation
 
-Wählen Sie das Paket für Ihre Aufgabe. jasy ist in der Beta, und `latest` ist die Beta.
+Wählen Sie das Paket für Ihre Aufgabe. jasy steht beim Release Candidate für 1.0, und `latest` installiert ihn.
 
 ```bash
 pnpm add @jasy/pdf             # build PDFs

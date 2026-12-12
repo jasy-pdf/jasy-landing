@@ -48,6 +48,8 @@
     "imprint": "Imprint",
     "privacy": "Privacy",
     "license": "MIT License",
+    "by": "An open-source project by",
+    "aehrwerk": "The e-invoice engine in",
     "built": "Built with Nuxt · self-hosted fonts · no trackers",
     "compare": "jasy and react-pdf"
   },
@@ -89,6 +91,7 @@
   "home": {
     "hero": {
       "prerelease": "pre-release",
+      "rc": "release candidate",
       "stable": "stable",
       "label1": "pdf engine",
       "label2": "e-invoicing",
@@ -144,7 +147,8 @@
       "p2Text": "PDF/A-3 with the EN 16931 XML inside, or the XML alone - CII or UBL, one switch.",
       "p3Title": "Your data stays home",
       "p3Text": "No service, no upload, no Java. It runs in your Node process, next to your data.",
-      "mandate": "Germany: mandatory from 2027"
+      "mandate": "Germany: mandatory from 2027",
+      "inUse": "jasy is the e-invoice engine in {app}, the bakery software by {company}: XRechnung for public authorities, ZUGFeRD for businesses."
     },
     "trust": {
       "label": "why trust it",
@@ -264,8 +268,8 @@
       "bidiTitle": "Our own bidi",
       "bidiText": "Hebrew and Arabic already order correctly. The UAX #9 library behind that seam has not been touched since 2023 and ships no types, so it is going to be ours."
     },
-    "title": "jasy - PDFs and XRechnung / ZUGFeRD e-invoices in TypeScript",
-    "description": "Declarative PDFs - in Node or the browser, as functions, Vue or React components, in Angular - and conformant XRechnung / ZUGFeRD e-invoices, checked with KoSIT and veraPDF. Pure TypeScript, no headless browser, no Java."
+    "title": "jasy - open-source PDFs and XRechnung / ZUGFeRD e-invoices in TypeScript",
+    "description": "Open source (MIT) and free: declarative PDFs in Node or the browser - as functions, Vue or React components, in Angular or Nuxt - and conformant XRechnung / ZUGFeRD e-invoices, checked with KoSIT and veraPDF. Pure TypeScript, no headless browser, no Java."
   },
   "showroom": {
     "cards": {
@@ -425,7 +429,7 @@
   },
   "erechnung": {
     "title": "Germany's e-invoicing mandate 2025, 2027, 2028: create and validate XRechnung and ZUGFeRD",
-    "description": "Since 2025, businesses in Germany must be able to receive e-invoices, and from 2027 and 2028 they must issue them too. What applies, which formats count, which exceptions exist - and how to create and validate XRechnung and ZUGFeRD in TypeScript.",
+    "description": "Since 2025, businesses in Germany must be able to receive e-invoices, and from 2027 and 2028 they must issue them too. What applies, which formats count, which exceptions exist - and how to create and validate XRechnung and ZUGFeRD in Node.js and TypeScript with the open-source library jasy.",
     "h1": "Germany's e-invoicing mandate: what applies from 2025, 2027 and 2028",
     "lead": "Invoices between businesses in Germany are going electronic - not as a PDF attachment, but as structured data under the European standard EN 16931. This page covers what the law requires, from when, for whom - and how to create and validate conformant XRechnung and ZUGFeRD invoices yourself.",
     "asOf": "As of November 6, 2026 · sources at the end of the page",
@@ -597,7 +601,7 @@
       "Both draw an SVG file through the image component.",
       "Both write PDF/A-3b - react-pdf once you register an embedded font; with its default font veraPDF fails it.",
       "Both produce the same bytes twice - react-pdf when you pin creationDate.",
-      "react-pdf has years in production and a large community. jasy is in beta."
+      "react-pdf has years in production and a large community. jasy is a 1.0 release candidate."
     ],
     "dropped": "Claims we used to make and dropped after re-measuring: react-pdf now refuses a borderRadius in percent instead of misdrawing it, and draws SVG through its Image component.",
     "benchmark": "See the benchmark",

@@ -30,7 +30,7 @@ leaves your machine.
 
 ## Install
 
-Pick the package for what you want to do. jasy is in beta, and `latest` is the beta.
+Pick the package for what you want to do. jasy is at its 1.0 release candidate, and `latest` installs it.
 
 ```bash
 pnpm add @jasy/pdf             # build PDFs
@@ -265,6 +265,56 @@ Before beta.5 the child kept its own width inside its share.
 
 `Expanded` takes a single child, not an array. In a `Row` it fills width, in a `Column` it fills height.
 
+## Align and Center (since rc.1)
+
+`Align` places one child. `h` moves it along the line (`"start"`, `"center"`, `"end"`, the anchors
+`Positioned` takes), and the child is as wide as its content - so a `Text` moves too. Without `v` it
+takes no space: the next element follows right after.
+
+```ts
+Align({ h: "end" }, Text("Page 1"));
+```
+
+`v` moves it down the space that is **left** in its parent: the Align takes that space, and puts the
+child at its start, center or end. `Center(child)` is `Align({ h: "center", v: "center" }, child)`.
+
+```ts
+Box({ height: 200 }, [Center(Text("Hello"))]);
+Box({ height: 200 }, [Align({ h: "end", v: "end" }, Text("signed"))]);
+```
+
+```
+Box({ height: 200 }, [Center(Text("Hello"))])     Column([Text("Title"), Center(Text("Hello")), Text("End")])
+
+┌──────────────────────────┐                      ┌──────────────────────────┐
+│                          │                      │ Title                    │
+│          Hello           │                      │                          │
+│                          │                      │          Hello           │
+└──────────────────────────┘                      │                          │
+                                                  │ End                      │
+                                                  └──────────────────────────┘
+```
+
+In a `Column` between siblings, `Center` takes the space they leave, as a `Spacer` would, and pushes
+what follows to the end - Flutter's `Expanded(child: Center(...))`. To center a line without that,
+use `Align({ h: "center" }, child)`. A page's `header` and `footer` never move: `Center` only takes
+space in the body.
+
+## SizedBox (since rc.1)
+
+A box of a fixed size that draws nothing, as in Flutter. Around a child it makes the child exactly that
+size on every axis it sets - the child's own `width` or `height` there gives way, where a `Box` lets
+it keep it. An axis it leaves open is the child's. Empty, it holds space.
+
+```ts
+SizedBox({ width: 120, height: 30 }, Box({ bg: "#1450aa" }, []));
+Column([Text("above"), SizedBox({ height: 24 }), Text("24 below")]);
+```
+
+| Prop             | Type               | What it does                          |
+| ---------------- | ------------------ | ------------------------------------- |
+| `width` `height` | `number \| string` | points, or `"50%"` of the offered box |
+
 ## Box
 
 `Box` is the styled container: a background, a border, rounded corners, padding and an optional fixed
@@ -284,12 +334,14 @@ Box({ bg: "#1450aa11", border: "steelblue", borderWidth: 1, radius: 8, padding: 
 | `border`                                              | `ColorInput`        | border color (all sides)                                |
 | `borderTop` `borderRight` `borderBottom` `borderLeft` | `ColorInput`        | color a single side                                     |
 | `borderWidth`                                         | `number`            | border thickness (default `1` when a border is set)     |
-| `radius`                                              | `number \| Corners` | corner radius - one number, or per corner               |
+| `borderAlign`                                         | `"inside"`          | paint the border inside the box (default: on its edge)  |
+| `radius`                                              | `number \| Corners` | corner radius - one number or `"50%"`, or per corner    |
 | `padding`                                             | `Insets`            | inner spacing (see below)                               |
 | `width` `height`                                      | `number \| string`  | a fixed size in points, or `"50%"` of the offered space |
 | `minWidth` `maxWidth` `minHeight` `maxHeight`         | `number \| string`  | clamp a dimension                                       |
 | `aspectRatio`                                         | `number`            | derive the axis you did not pin (`16 / 9`)              |
-| `overflow`                                            | `"hidden"`          | crop the children to the box, rounded corners and all   |
+| `overflow`                                            | `"hidden"`          | crop the children inside the border, corners and all    |
+| `decorationBreak`                                     | `"slice"`           | cut the box open where it splits across pages           |
 | `relative`                                            | `boolean`           | make this box the frame for `Positioned` children       |
 
 ### Sizing, in the order it happens
@@ -302,6 +354,10 @@ axis was left open → min/max clamp.** So an explicit bound beats the ratio, th
 Box({ width: "50%", maxWidth: 100 }, []); // 50% of a 400pt region is 200, clamped to 100
 Box({ width: 240, aspectRatio: 16 / 9 }, []); // height derived: 135
 ```
+
+A `%` min or max is a bound, not a size. In a `Row` it resolves against the Row minus its gaps, as a
+`%` width does, and clamps the child's own width: `maxWidth: "25%"` holds a long caption to a quarter
+and leaves a short one as it is, `minWidth: "50%"` widens it to half. A min wins over a max, as in CSS.
 
 Percentages on `padding` and `margin` resolve against the **width** on all four sides, top and bottom
 included. That is the CSS quirk, kept on purpose so a layout ported from the web behaves the same.
@@ -325,6 +381,17 @@ Box({ bg: radialGradient({ stops: ["#ffffff", "#e2483d"] }), width: 80, height: 
 
 Angles follow CSS: `0` points up, and it turns clockwise.
 
+Each stop keeps its own alpha, mixed the way CSS mixes it: `linearGradient("transparent", "#1450aa")`
+fades into the blue instead of through black. (since rc.1) Two stops at one position switch the
+color at once, a hard edge: (since rc.1)
+
+```ts
+linearGradient({
+  angle: 90,
+  stops: ["#0a2348", { color: "#0a2348", at: 0.5 }, { color: "#f3dc29", at: 0.5 }, "#f3dc29"],
+});
+```
+
 ### Corners, one at a time
 
 `radius` also takes a corner object. Two radii that share an edge and would overlap are scaled down
@@ -332,6 +399,43 @@ Angles follow CSS: `0` points up, and it turns clockwise.
 
 ```ts
 Box({ radius: { topLeft: 16, bottomRight: 16 }, bg: "#eef1f5", padding: 16 }, [...]);
+```
+
+### Percentages and elliptical corners (since rc.1)
+
+A radius can be a percentage, as in CSS: it resolves against the box's **width** along the horizontal
+edges and its **height** along the vertical ones. `"50%"` makes a square a circle and a rectangle an
+ellipse. A corner given as `[horizontal, vertical]` is elliptical, in points or percentages.
+
+```ts
+Box({ width: 80, height: 80, bg: "#1450aa", radius: "50%" }, []); // a circle
+Box({ radius: { topLeft: [40, 15], bottomRight: [40, 15] }, bg: "#f3dc29", padding: 16 }, [...]);
+Box({ radius: [["25%", "50%"], 0, ["25%", "50%"], 0], bg: "#eef1f5", padding: 16 }, [...]);
+```
+
+### A border inside the box (since rc.1)
+
+A border is drawn **on** the box edge by default, half of it outside: the borders of neighboring
+table cells then share one line instead of doubling it. `borderAlign: "inside"` paints it within the
+box, as a browser does - the outer edge keeps the radius, the inner one rounds by the radius minus the
+border. The content sits inside the full border width either way, so nothing moves.
+
+```ts
+Box({ border: "#0a2348", borderWidth: 8, borderAlign: "inside", radius: 20, padding: 12 }, [...]);
+```
+
+### A box across a page break (since rc.1)
+
+A box too tall for the page splits, and by default every piece is a whole box: its own border,
+padding and rounded corners on each page. `decorationBreak: "slice"` cuts **one** box apart instead,
+as CSS `box-decoration-break: slice` does: no border, padding or rounded corner where it was cut, the
+piece above reaching down to the end of the page, the one below starting right at the top of the next.
+A background gradient starts over on each piece.
+
+```ts
+Box({ border: "#1450aa", radius: 14, padding: 16, bg: "#eef3fb", decorationBreak: "slice" }, [
+  ...longContent,
+]);
 ```
 
 ## Padding
@@ -370,6 +474,64 @@ Column({ gap: 4 }, [Text("Subtotal"), Divider(), Text("Total", { bold: true })])
 ```ts
 Divider({ color: "#1450aa", thickness: 2, margin: { y: 12 } });
 ```
+
+## VerticalDivider (since rc.1)
+
+`VerticalDivider` is the same rule standing up, for a `Row`: it runs down the full height of the row,
+however tall its neighbors are, and never makes the row taller. It takes the same props; its `margin`
+is the space left and right (default a small gap), a top or bottom margin indents it.
+
+```ts
+Row([
+  Text("Invoice 2026-0142\nDue in 14 days"),
+  VerticalDivider({ color: "#1450aa", margin: { x: 12 } }),
+  Text("Page 1 of 3"),
+]);
+```
+
+## LayoutBuilder (since rc.1)
+
+`LayoutBuilder` builds its content from the width it is offered, while the document is laid out - one
+component that looks right in a full-width row and in a narrow table cell alike.
+
+```ts
+LayoutBuilder(({ width }) =>
+  width > 220 ? Text("Acme GmbH, Hafenstrasse 12, 20457 Hamburg") : Text("Hamburg", { bold: true }),
+);
+```
+
+It is built again only when that width changes, and splits across pages as what it built does: a
+`breakBefore`, a `breakAfter` or a `PageBreak` in it takes effect as it would without it. It is told the
+width, not a height: down a document the height is open, since a `Column` and a `Box` hand
+their children none. Where nothing limits the width (a plain child of a `Row`) it is `Infinity`; wrap it
+in `Expanded` to give it a share. An image from a URL built in it needs a `width` and a `height` (see
+[Images](/docs/pdf/images)).
+
+## Measure before you place (since rc.1)
+
+`measure` tells you how big an element is in the space you offer it, without rendering anything - so
+you can decide before you place it: a shorter text, a smaller size, a fresh page.
+
+```ts
+import { Text, measure } from "@jasy/pdf";
+
+const note = Text(customerNote, { size: 11 });
+const { height } = await measure(note, { width: 300 });
+const body = height > 120 ? Text(shortNote, { size: 11 }) : note;
+```
+
+| Option     | Type                  | What it does                                                                       |
+| ---------- | --------------------- | ---------------------------------------------------------------------------------- |
+| `width`    | `number`              | the width offered; left out, the element takes its natural width - a text one line |
+| `height`   | `number`              | the height offered; left out, unbounded                                            |
+| `document` | `PDFDocumentElement`  | measure as part of this document: its fonts and text defaults                      |
+| `fonts`    | as in `renderToBytes` | fonts passed in, added to the document's                                           |
+| `kerning`  | `boolean`             | as in `renderToBytes` (default on)                                                 |
+
+To decide while the document is laid out instead - inside a template, too - use
+[`LayoutBuilder`](#layoutbuilder). It measures with the same setup a render uses, so the size is the size drawn. The element stays free:
+measuring places nothing, so you can put the same element in the document afterwards. It is `async`,
+since fonts and images may have to load first.
 
 ## One element, two places (since beta.5)
 
@@ -635,8 +797,10 @@ Text(german, { hyphenate }); // split at valid points, with a hyphen
 point anywhere, and it is what stops a mandatory field on an invoice from being drawn across its own
 label.
 
-`hyphenate` is a **hook**, not bundled data. Give it a function that returns a word's parts, and jasy
-draws the hyphen at the break. Any pattern library will do:
+`hyphenate` breaks like CSS `hyphens: auto` (changed in rc.1): a word that does not fit at the
+end of a line breaks at its last point that still fits, and jasy draws the hyphen. Before rc.1 it split
+only a word wider than its box, on a line of its own. It is a **hook**, not bundled data: give it a
+function that returns a word's parts. Any pattern library will do:
 
 ```ts
 import { hyphenateSync } from "hyphen/de";
@@ -787,10 +951,10 @@ Text([span("Read the "), span("terms", { href: "https://example.com/terms" }), s
 only, so pass a smaller `size` too if you want the browser's `<sup>` look. And `href` / `to` link just
 that run rather than the whole text.
 
-A word that runs across two spans breaks with `breakWord` where Chrome breaks it: the line is filled
-first, and a break after a character is allowed by that character's span. `hyphenate` is still asked
-for each span's piece of such a word, not the whole word
-([#113](https://github.com/jasy-pdf/jasy/issues/113)).
+A word that runs across two spans breaks where Chrome breaks it, with `breakWord` and `hyphenate`
+alike: the line is filled first, and a break after a character is allowed by that character's span.
+`hyphenate` sees the whole word, and the hyphen takes the style of the character before it
+(changed in rc.1).
 
 ## Paragraphs
 
@@ -1040,13 +1204,13 @@ Image("https://example.com/logo.png", { width: 120 });
 Image("https://example.com/logo.svg", { width: 120 }); // still a vector
 ```
 
-The image is fetched once per render, before layout, so a width-only image still gets its height from
-the real aspect ratio. A dead link fails with an `ImageUrlError` that names the address - it is never
+The image is fetched once per render, before it is laid out, so a width-only image still gets its height
+from the real aspect ratio. A dead link fails with an `ImageUrlError` that names the address - it is never
 silently left out. Each fetch has a 15 s timeout and a 32 MB ceiling, enforced while the bytes arrive.
 
-A URL image that is first created inside a `PageBuilder` cannot be fetched before layout. Give it a
-`width` and a `height`; without them it fills the space it is offered and reports `image-unsized` (see
-[Output](/docs/pdf/output)).
+That holds wherever the image sits (since rc.1) - also when a `PageBuilder` or a `LayoutBuilder`
+only creates it during layout, even when it shows on one page alone (`pageNumber === 3`). The same
+address used in several places is fetched once.
 
 ## Size (changed in beta.5)
 
@@ -1099,10 +1263,13 @@ Where the image's box sits in its Column or Row is the parent's `align`, or the 
 ## Rounded and circular
 
 `radius` rounds the image box (the image is clipped to the rounded rect). A square image with a radius
-of half its side becomes a circle, perfect for an avatar.
+of half its side becomes a circle, perfect for an avatar - and `"50%"` (since rc.1) does it at any
+size, an ellipse on a rectangle. Percentages and elliptical corners work as on a
+[Box](/docs/pdf/layout#percentages-and-elliptical-corners).
 
 ```ts
 Image("avatar.jpg", { width: 96, height: 96, fit: "cover", radius: 48 });
+Image("avatar.jpg", { width: 96, height: 96, fit: "cover", radius: "50%" }); // the same circle
 Image("photo.jpg", { width: 160, height: 100, fit: "cover", radius: [12, 12, 0, 0] }); // top only
 ```
 
@@ -1111,16 +1278,16 @@ bottomLeft }`); an array is CSS order, clockwise from the top left.
 
 ## Options
 
-| Option                                        | Type                                       | What it does                                                                                              |
-| --------------------------------------------- | ------------------------------------------ | --------------------------------------------------------------------------------------------------------- |
-| `width` `height`                              | `number \| "50%"`                          | the size, in points or a percentage of the space offered                                                  |
-| `fit`                                         | `"fill" \| "contain" \| "cover" \| "none"` | how the image fills its box (default `"fill"`)                                                            |
-| `align` (since beta.5)                    | see above                                  | where the image sits in its box (default `"center"`)                                                      |
-| `radius`                                      | `number \| object \| [tl, tr, br, bl]`     | rounds the image box                                                                                      |
-| `alt`                                         | `string`                                   | alternate text - in a [tagged PDF](/docs/pdf/accessibility) the image is a figure; without it, decoration |
-| `aspectRatio`                                 | `number`                                   | width / height, replacing the image's own ratio                                                           |
-| `minWidth` `maxWidth` `minHeight` `maxHeight` | `number \| "50%"`                          | clamp the size                                                                                            |
-| `alignSelf` `order` `flexShrink`              |                                            | its place in a Column or Row, as on any element ([Layout](/docs/pdf/layout))                              |
+| Option                                        | Type                                            | What it does                                                                                              |
+| --------------------------------------------- | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `width` `height`                              | `number \| "50%"`                               | the size, in points or a percentage of the space offered                                                  |
+| `fit`                                         | `"fill" \| "contain" \| "cover" \| "none"`      | how the image fills its box (default `"fill"`)                                                            |
+| `align` (since beta.5)                    | see above                                       | where the image sits in its box (default `"center"`)                                                      |
+| `radius`                                      | `number \| "50%" \| object \| [tl, tr, br, bl]` | rounds the image box                                                                                      |
+| `alt`                                         | `string`                                        | alternate text - in a [tagged PDF](/docs/pdf/accessibility) the image is a figure; without it, decoration |
+| `aspectRatio`                                 | `number`                                        | width / height, replacing the image's own ratio                                                           |
+| `minWidth` `maxWidth` `minHeight` `maxHeight` | `number \| "50%"`                               | clamp the size                                                                                            |
+| `alignSelf` `order` `flexShrink`              |                                                 | its place in a Column or Row, as on any element ([Layout](/docs/pdf/layout))                              |
 
 An SVG through `Image` takes the size and layout options and `alt`. A `fit` other than `"contain"`,
 `align` and `radius` are a named error there: a drawing is always scaled to fit and centered, which is
@@ -1535,21 +1702,20 @@ contributes several), `pageCount` (the document total) and `pageSize` (the media
 [Components](/docs/react/components#page-numbers).
 
 Getting `pageCount` right is why jasy paginates the whole document before it draws anything: the total
-has to exist before page 1 is painted. That ordering leaves two things worth knowing, and they follow
-from the same chicken-and-egg - the content decides the count that the content displays.
+has to exist before page 1 is painted - and the content decides the count that the content displays.
 
-> A conditional header may **shrink** on later pages, never **grow**. The body band is measured against
-> the first build, so a taller header on page 3 would squeeze the body it was already sized for.
-> Shrinking only frees up room, which is harmless.
-
-Inside the flowing body the box is reserved before the total is known, so a much wider final string
-(`"9 of 10"` where `"1 of 1"` was measured) can paint slightly past it. Keep dynamic body content roughly
-constant in width. In a header or footer the numbers are always exact.
+A header or footer may change its height from page to page (changed in rc.1), with the page
+number (`pageNumber === 3 ? Logo : Text`) or with the count (`pageCount > 1 ? tall : short`): each page's
+body is paginated around the header it really gets. Content that reads `pageCount` is paginated again
+with the real count until the two agree, as LaTeX reruns for its page references; a document that never
+reads it pays nothing. A count that never settles (a header that only grows "of 2", which then makes 3
+pages) is reported as `page-count-unstable` (see [Output](/docs/pdf/output)): the run with the most pages
+is drawn exactly as it was laid out, so nothing overlaps, but the count it shows may be off.
 
 ---
 
 Source: https://jasy.dev/docs/pdf/columns
-Summary: Newspaper columns with SplitView, your own column layouts with Flow and Region, ColumnBreak, and columns that balance on the last page.
+Summary: Newspaper columns with SplitView, your own column layouts with Flow and Region, ColumnBreak, ColumnSpan across all columns, and columns that balance on the last page.
 
 # Columns (since beta.5)
 
@@ -1605,6 +1771,24 @@ SplitView({ columns: 2, gap: 16 }, [
 
 A `ColumnBreak` outside a column (in a `Row`, a table row, or no column at all) does nothing, and
 reports it once as `column-break-ignored`. To start a new page, use `PageBreak`.
+
+## Across all columns (since rc.1)
+
+`ColumnSpan(child)` runs its child across all columns, as CSS `column-span: all` does: the columns
+before it end there, balanced, the child takes the full width, and new columns start below it - on the
+next page too.
+
+```ts
+SplitView({ columns: 3, gap: 8 }, [
+  ColumnSpan(Text("Part one", { size: 16, bold: true })),
+  ...partOne,
+  ColumnSpan(Text("Part two", { size: 16, bold: true })),
+  ...partTwo,
+]);
+```
+
+It spans only as a direct child of a `SplitView`. Anywhere else it draws its child where it stands and
+reports it once as `column-span-ignored`.
 
 ## A layout of your own
 
@@ -1693,7 +1877,8 @@ do exactly that. The idea is CSS positioning; `Positioned` is the component that
 Mark a `Box` as a frame with `relative: true`. Inside it, wrap anything in `Positioned` and give it
 offsets from the frame's edges. A `Positioned` child is OUT OF FLOW: it reserves no space and pushes
 nothing, it just draws where you put it. A negative offset pokes it outside the frame, the "cutting in"
-look.
+look. The frame's edges are the inside of its border, where its content starts too, as in Flutter and
+CSS. (changed in rc.1) Before rc.1 they were the outer edge of the box.
 
 ```ts
 import { writeFileSync } from "node:fs";
@@ -1962,13 +2147,35 @@ async function build() {
 build();
 ```
 
-The text itself stays in your regular font; only the code points that font can't color-render come from
-the emoji source. Spacing stays correct either way, because measuring and drawing share the same source.
+The text itself stays in your regular font; only the emoji come from the emoji source. Spacing stays
+correct either way, because measuring and drawing share the same source.
+
+## Text or emoji (changed in rc.1)
+
+Some characters are text by default and emoji only on request: digits, `#`, `*`, `©`, `®`, a lone `❤`.
+As in a browser, they stay in your font when it has them, so "Invoice #1234" never comes out in emoji
+digits, even though Noto Color Emoji has them. Add VS16 (U+FE0F) to ask for the emoji: `❤️`, `1️⃣`. A
+character your font lacks still comes from the emoji source.
+
+## Flags, skin tones and ZWJ sequences (since rc.1)
+
+Many emoji are several code points: a flag is two regional indicators (🇩🇪), a skin tone is a modifier
+after its emoji (👍🏽), a family or a profession is emoji joined by ZWJ (👨‍👩‍👧, 👩‍💻), a keycap ends in
+U+20E3 (1️⃣), and the flags of England, Scotland and Wales are tag sequences (🏴󠁧󠁢󠁥󠁮󠁧󠁿). The color font
+ligates each one to a single glyph, and jasy measures, breaks and draws it as that one glyph - a line
+never breaks inside a flag, an ellipsis never leaves half a family. Nothing to switch on:
+
+```ts
+Text("Shipping to 🇩🇪 🇫🇷 🇯🇵 - team 👩‍💻👨‍💻, rated 👍🏽");
+```
+
+A sequence the font does not ligate is drawn code point by code point, as a browser does.
 
 ## From a CDN instead of a font
 
 Prefer the react-pdf style? Give `emoji` a `url` and jasy fetches one image per emoji from it
-(`${url}${codePointHex}.${format}`) and embeds it, transparency included. Handy when you don't want to
+(`${url}${codePointHex}.${format}`, a sequence named by its code points joined with `-`, as Twemoji
+names its files: `1f1e9-1f1ea.png`) and embeds it, transparency included. Handy when you don't want to
 ship a font, though the font source is smaller, offline and sharper.
 
 ```ts
@@ -1983,13 +2190,16 @@ const doc = Document(
 );
 ```
 
+Each emoji image is fetched once and kept for every later render. One that does not load
+(changed in rc.1) comes from a font in the text's stack that has it; with none, it is left out and
+reported through `onMissingGlyphs`, and the line closes up - never a blank gap. A document that must
+always be complete, an invoice, is safer with the font source: it needs no network at all.
+
 ## Good to know
 
 - **Real vectors, pure TS.** COLR/CPAL v0 (flat layers) and v1 (gradients and transforms) are parsed and
   drawn as PDF paths and shadings - the full Noto Color Emoji set renders. No browser, no JVM.
 - **A color font drawn as vectors isn't embedded** as a font program, so it adds no `/FontFile` weight.
-- **Single code points today.** One-code-point emoji (~95% of everyday use) are covered; multi-code-point
-  sequences (flags, ZWJ combos, skin-tone modifiers) are deferred.
 - **Bitmap color fonts** (Apple Color Emoji's `sbix`, the CBDT Noto build) and CFF-outline color fonts are
   not parsed yet - use a `glyf`-outline COLR font like Noto Color Emoji or Twemoji, or the CDN source.
 - **Vue, React and Nuxt too.** Pass `emoji` on the document options exactly as above.
@@ -2122,6 +2332,8 @@ space) and stays vertically centered against the list.
 - **Pivot is the center.** Both rotate around the element's box center (CSS `transform-origin: center`).
 - **Rotate is paint-only in `Rotated`.** After a 90 deg `Rotated`, the layout box does NOT become tall -
   it stays as it was and the drawing overflows. Reach for `RotatedBox` when you want the layout to follow.
+- **Links turn with it** (since rc.1). A `Link` inside either is clickable where it is drawn, and an
+  `Anchor` or `Bookmark` scrolls to the top of what is drawn.
 
 ---
 
@@ -2260,7 +2472,7 @@ file fails on that line rather than three call frames deep in a render.
 | `g`, `defs`, `viewBox`, every `transform` function                                                          | `<use>`, `<symbol>`                   |
 | presentation attributes, `style=""`, and `<style>` blocks with flat selectors                               | a CSS combinator or pseudo-class      |
 | `fill`, `stroke` (width, cap, join, dash), `fill-rule`, opacity                                             | `filter`, `<mask>` - pixel operations |
-| `<clipPath>`, `<linearGradient>`, `<radialGradient>`, `href` chains                                         | a gradient on a stroke                |
+| `<clipPath>`, `<linearGradient>`, `<radialGradient>`, `href` chains, `stop-opacity` (since rc.1)        | a gradient on a stroke                |
 
 **SVG is a document format, not a graphics format.** It carries CSS, text layout, filters and
 animation, and filters and masks are pixel operations that no vector backend can express - which is
@@ -2312,6 +2524,9 @@ at any width - put the same function in a 300pt box and a 160pt one and it fits 
 Painting finishes the path and starts a new one, so a shape can never leak into the next. `fill` takes
 any color form the rest of the API takes - and a gradient, resolved against the shape's own bounding
 box, the way `objectBoundingBox` works in SVG.
+
+`miterLimit` defaults to 10 (changed in rc.1), as in Canvas2D, so a drawing ported from a
+browser canvas keeps its sharp corners. An `Svg` keeps SVG's own default of 4.
 
 ### Scopes instead of save/restore
 
@@ -2479,6 +2694,22 @@ out with `renderToBytes(doc, { fieldAppearances: false })` if you would rather t
 everything. Field text is deliberately unkerned: viewers do not kern field text, and a baked
 appearance has to match what the viewer will redraw over it.
 
+### The font a field draws in (since rc.1)
+
+A field draws its value in the font it inherits, like any `Text`. A character that font cannot draw
+is left out and reported through `onMissingGlyphs` (changed in rc.1), never drawn as `?`.
+
+Its picture also draws what the `Text` beside it draws (since rc.1): what the first font lacks
+comes from the next one in the inherited stack (`Document({ font: ["Inter", "NotoSansJP"] })`), and
+an emoji in color from the document's `emoji` font. An emoji only an image source has is left out
+and reported: a field's picture is drawn from fonts and fetches nothing.
+
+The viewer redraws a field from the font its `/DA` names, and types into it with that font. That is
+Helvetica, unless the field's text holds something Helvetica cannot draw (CJK, Cyrillic, Greek):
+then the field names its embedded font, and that font goes in **whole** rather than as a subset, so
+what the reader types later is drawn in it too. `renderToBytes(doc, { fieldFont: true })` does this
+for every field drawn in an embedded font. A whole font makes the file larger by its size.
+
 ## Filling a form somebody else made
 
 The reader lives behind its own entry point, so a project that only ever generates PDFs never bundles
@@ -2526,6 +2757,42 @@ named error rather than a silent no-op: an unknown field name, a value of the wr
 a string past the field's `MaxLen`, a choice that is not in the list, a read-only field, a signature
 field, a push button.
 
+### Characters the field's font cannot draw (since rc.1)
+
+`fillForm` draws each new value in the field's own font when the file holds it whole - which a form
+jasy made with a non-Latin value does - and otherwise in Helvetica. A value that font cannot draw
+(an emoji, CJK, an arrow) never fails the fill (changed in rc.1) - it used to draw `?`. That
+field gets no drawn appearance, the viewer draws the value itself, and `warnings` names the
+characters:
+
+```ts
+const { warnings } = await fillForm(bytes, { fullName: "山田 太郎" });
+// ['field "fullName": its font, Helvetica, cannot draw U+5C71 ..., so the viewer draws the value; ...']
+```
+
+To have it drawn for certain, hand in a font that can (`.ttf`, `.woff` or `.woff2`):
+
+```ts
+const { bytes: filled } = await fillForm(bytes, { fullName: "山田 太郎" }, { font: notoSansJp });
+```
+
+The font is embedded **whole** into the form's `/DR` and named in the filled fields' `/DA`, so what
+the reader types into them later is drawn in it too - and the file grows by its size. Flattening needs
+a picture, so it draws what the font can and warns about the rest.
+
+A list is a fallback stack, and `emoji` takes a color emoji font (COLR/CPAL) (since rc.1):
+
+```ts
+await fillForm(
+  bytes,
+  { note: "Merci 山田 👍" },
+  { font: [notoSans, notoSansJp], emoji: notoColorEmoji },
+);
+```
+
+The first font is the one the field names; the others and the emoji draw only in the filled picture,
+since a viewer types in one font.
+
 ### Flattening
 
 `flattenForm` stamps each field's appearance onto the page and removes the widget, so the values can
@@ -2550,7 +2817,9 @@ including the strings it carries over.
 
 ### Errors you can catch, not strings you have to match
 
-Every refusal has a type, so a caller can tell one apart from another without reading messages:
+Every refusal has a type, so a caller can tell one apart from another without reading messages. A
+character the field's font cannot draw is not a refusal: the fill goes through and says so in
+`warnings`.
 
 ```ts
 import {
@@ -2752,16 +3021,19 @@ const bytes = await renderToBytes(doc, {
   Each finding has a stable `code`, the element as you wrote it (`"Box"`, `"Text"`), its first text and
   the page:
 
-  | `code`                                    | Meaning                                                                                 |
-  | ----------------------------------------- | --------------------------------------------------------------------------------------- |
-  | `page-break-ignored`                      | a `PageBreak` inside a `Row` or a `PageBuilder`, which never paginate                   |
-  | `column-break-ignored` (since beta.5) | a `ColumnBreak` outside the [columns](/docs/pdf/columns) of a `Flow`                    |
-  | `break-ignored`                           | `breakBefore` / `breakAfter` on something inside a `Row` or a table row                 |
-  | `keep-together-split`                     | a `keepTogether` group holds a forced break; the break wins                             |
-  | `overflow-clipped`                        | a block taller than a page that cannot break (with `onOverflow` not `"error"`)          |
-  | `overflow-wide` (since beta.5)        | a word that cannot break, or a `Row` whose children need more room, drawn past the edge |
-  | `missing-glyphs`                          | characters no font could draw, per `Text`                                               |
-  | `image-unsized` (since beta.5)        | an image whose own size was unknown at layout - a URL first built in a `PageBuilder`    |
+  | `code`                                    | Meaning                                                                                                                            |
+  | ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+  | `page-break-ignored`                      | a `PageBreak` inside a `Row` or a `PageBuilder`, which never paginate                                                              |
+  | `column-break-ignored` (since beta.5) | a `ColumnBreak` outside the [columns](/docs/pdf/columns) of a `Flow`                                                               |
+  | `column-span-ignored` (since rc.1)    | a `ColumnSpan` that is not a direct child of a `SplitView`                                                                         |
+  | `break-ignored`                           | `breakBefore` / `breakAfter` on something inside a `Row` or a table row                                                            |
+  | `keep-together-split`                     | a `keepTogether` group holds a forced break; the break wins                                                                        |
+  | `overflow-clipped`                        | a block taller than a page that cannot break (with `onOverflow` not `"error"`)                                                     |
+  | `overflow-wide` (since beta.5)        | a word that cannot break, or a `Row` whose children need more room, drawn past the edge                                            |
+  | `missing-glyphs`                          | characters no font could draw, per `Text`                                                                                          |
+  | `image-unsized` (since beta.5)        | an image whose own size was unknown at layout - a `CustomImage` created anew inside a builder on every layout                      |
+  | `percent-unresolved` (since rc.1)     | a `%` size, bound or padding with nothing to resolve against - a `%` height in a Column that grows with its content; it is ignored |
+  | `page-count-unstable` (since rc.1)    | content that reads `pageCount` changes how many pages there are, round and round; the run with the most pages is drawn as laid out |
 
   Without a handler nothing changes: what warned before still goes to the console.
 
@@ -2896,10 +3168,10 @@ cannot ship in the core without arriving here. Boolean props have a shorthand: `
 The full set:
 
 `Document` · `Page` · `Column` · `Row` · `Box` · `Padding` · `Expanded` · `Spacer` · `Divider` ·
-`Image` · `Svg` · `Canvas` · `Text` · `Paragraph` · `Span` · `Table` / `TableRow` / `TableCell` ·
+`VerticalDivider` · `Align` · `Center` · `SizedBox` · `LayoutBuilder` · `Image` · `Svg` · `Canvas` · `Text` · `Paragraph` · `Span` · `Table` / `TableRow` / `TableCell` ·
 `Positioned` · `DefaultTextStyle` · `Link` · `Anchor` · `Bookmark` · `Rotated` · `RotatedBox` ·
 `PageBreak` · `KeepTogether` · `PageNumber` · `PageCount` · `SubPageNumber` · `SubPageCount` ·
-`PageBuilder` · `SplitView` · `Flow` · `Region` · `ColumnBreak` · `TextField` · `Checkbox` ·
+`PageBuilder` · `SplitView` · `Flow` · `Region` · `ColumnBreak` · `ColumnSpan` · `TextField` · `Checkbox` ·
 `RadioGroup` · `Dropdown` · `ListBox` · `PushButton` · `SignatureField`.
 
 That is 43 components, and the Nuxt module auto-imports exactly the same 43.
@@ -2984,9 +3256,10 @@ A sized, decorated container: background, border, padding, rounded corners.
 | `bg`                                                                       | a color, or a gradient               |
 | `border`                                                                   | a color                              |
 | `borderTop` / `borderRight` / `borderBottom` / `borderLeft`, `borderWidth` | per-side border control              |
+| `borderAlign`                                                              | `"inside"`, or on the edge           |
 | `padding`                                                                  | a number, or per-side insets         |
 | `width`, `height`                                                          | points, or a percentage like `"50%"` |
-| `radius`                                                                   | a number, or per-corner radii        |
+| `radius`                                                                   | a number or `"50%"`, or per corner   |
 | `relative`                                                                 | make it a positioning frame          |
 | `overflow`                                                                 | `"hidden"` clips children to the box |
 
@@ -2996,6 +3269,18 @@ A sized, decorated container: background, border, padding, rounded corners.
 - `<Spacer :flex="1">` - flexible empty space that pushes siblings apart.
 - `<Expanded :flex="1">` - a flex child that fills the remaining main-axis space.
 - `<Divider color="#e2e8f0" :thickness="1" />` - a rule line.
+- `<VerticalDivider color="#e2e8f0" />` - the same rule standing up, down the full height of a `<Row>`.
+  (since rc.1)
+
+### Align, Center, SizedBox (since rc.1)
+
+- `<Align h="end">` - places its one child along the line; with `v` it takes the space left and
+  places it down that space too.
+- `<Center>` - centers its one child in the space left in its parent.
+- `<SizedBox :width="120" :height="30">` - a fixed size that draws nothing: sizes its child, or holds
+  the space empty.
+- `<LayoutBuilder v-slot="{ width }">` - builds its content from the width it is offered, while the
+  document is laid out. (since rc.1)
 
 ## Text
 
@@ -3018,7 +3303,7 @@ cannot ship in the core without arriving in Vue.
 | `underline`, `strikethrough`, `skipInk` | decoration; `skipInk` steps around descenders                |
 | `direction`                             | `"ltr"` \| `"rtl"` - Hebrew and Arabic order correctly       |
 | `ligatures`                             | `false` turns off `fi`/`fl`/`ffi`, which are on by default   |
-| `breakWord`, `hyphenate`                | what to do with a word too long for its box                  |
+| `breakWord`, `hyphenate`                | how a word breaks when it does not fit                       |
 | `orphans`, `widows`                     | minimum lines kept together at a page break                  |
 | `maxLines`, `overflow`                  | `overflow` is `"clip"` \| `"ellipsis"`                       |
 | `role`                                  | `"h1"`..`"h6"` \| `"p"` for a tagged, accessible PDF         |
@@ -3258,7 +3543,8 @@ after all, because the alternative is a document that never terminates.
 ## Columns (since beta.5)
 
 `<SplitView>` sets its content in newspaper columns that continue on the next page and balance on the
-last one. `<ColumnBreak />` starts the next column.
+last one. `<ColumnBreak />` starts the next column; `<ColumnSpan>` runs its child across all of them.
+(since rc.1)
 
 ```vue
 <template>
@@ -3548,6 +3834,26 @@ const bytes = await renderToPdf(Invoice, props, {
 - `onDiagnostic` - everything the engine has to say about the document, one call per finding, see
   [Output](/docs/pdf/output).
 
+## Measure before you render (since rc.1)
+
+`measure` tells you how big a node is in the space you offer it, without rendering - in a script, before
+the PDF is made: in `setup` with `await` or in a server handler. `document` takes the `<Document>` props
+it is measured in, so its fonts and text defaults count.
+
+```ts
+import { h } from "vue";
+import { Text, measure } from "@jasy/vue";
+
+const { height } = await measure(
+  h(Text, { size: 11 }, () => note),
+  { width: 300 },
+);
+const short = height > 120;
+```
+
+The options are the engine's [`measure`](/docs/pdf/layout#measure-before-you-place) options, with
+`document` as `<Document>` props. It is `async`, so it cannot run inside a template; to decide there, use `<LayoutBuilder>`.
+
 ## A descriptor for a server
 
 `toDocumentDescriptor(Component, props)` stops before the PDF and returns the engine's descriptor: a plain
@@ -3791,10 +4097,10 @@ have the usual JSX shorthand: `<Text bold>` is `<Text bold={true}>`.
 The full set:
 
 `Document` · `Page` · `Column` · `Row` · `Box` · `Padding` · `Expanded` · `Spacer` · `Divider` ·
-`Image` · `Svg` · `Canvas` · `Text` · `Paragraph` · `Span` · `Table` / `TableRow` / `TableCell` ·
+`VerticalDivider` · `Align` · `Center` · `SizedBox` · `LayoutBuilder` · `Image` · `Svg` · `Canvas` · `Text` · `Paragraph` · `Span` · `Table` / `TableRow` / `TableCell` ·
 `Positioned` · `DefaultTextStyle` · `Link` · `Anchor` · `Bookmark` · `Rotated` · `RotatedBox` ·
 `PageBreak` · `KeepTogether` · `PageNumber` · `PageCount` · `SubPageNumber` · `SubPageCount` ·
-`PageBuilder` · `SplitView` · `Flow` · `Region` · `ColumnBreak` · `TextField` · `Checkbox` ·
+`PageBuilder` · `SplitView` · `Flow` · `Region` · `ColumnBreak` · `ColumnSpan` · `TextField` · `Checkbox` ·
 `RadioGroup` · `Dropdown` · `ListBox` · `PushButton` · `SignatureField`.
 
 Where React has its own way, it is used: text and labels are children, repeating areas are props, and
@@ -3882,9 +4188,10 @@ A sized, decorated container: background, border, padding, rounded corners.
 | `bg`                                                                       | a color, or a gradient               |
 | `border`                                                                   | a color                              |
 | `borderTop` / `borderRight` / `borderBottom` / `borderLeft`, `borderWidth` | per-side border control              |
+| `borderAlign`                                                              | `"inside"`, or on the edge           |
 | `padding`                                                                  | a number, or per-side insets         |
 | `width`, `height`                                                          | points, or a percentage like `"50%"` |
-| `radius`                                                                   | a number, or per-corner radii        |
+| `radius`                                                                   | a number or `"50%"`, or per corner   |
 | `relative`                                                                 | make it a positioning frame          |
 | `overflow`                                                                 | `"hidden"` clips children to the box |
 
@@ -3895,6 +4202,18 @@ A sized, decorated container: background, border, padding, rounded corners.
 - `<Expanded flex={1}>` - makes its child a flex item that takes its share of the remaining space;
   `flexBasis` and `flexShrink` as in CSS.
 - `<Divider color="#e2e8f0" thickness={1} />` - a rule line.
+- `<VerticalDivider color="#e2e8f0" />` - the same rule standing up, down the full height of a `<Row>`.
+  (since rc.1)
+
+### Align, Center, SizedBox (since rc.1)
+
+- `<Align h="end">` - places its one child along the line; with `v` it takes the space left and
+  places it down that space too.
+- `<Center>` - centers its one child in the space left in its parent.
+- `<SizedBox width={120} height={30}>` - a fixed size that draws nothing: sizes its child, or holds
+  the space empty.
+- `<LayoutBuilder>{({ width }) => …}</LayoutBuilder>` - builds its content from the width it is
+  offered, while the document is laid out. (since rc.1)
 
 ## Text
 
@@ -3915,7 +4234,7 @@ one run, measured and kerned as one.
 | `underline`, `strikethrough`, `skipInk` | decoration; `skipInk` steps around descenders                |
 | `direction`                             | `"ltr"` \| `"rtl"` - Hebrew and Arabic order correctly       |
 | `ligatures`                             | `false` turns off `fi`/`fl`/`ffi`, which are on by default   |
-| `breakWord`, `hyphenate`                | what to do with a word too long for its box                  |
+| `breakWord`, `hyphenate`                | how a word breaks when it does not fit                       |
 | `orphans`, `widows`                     | minimum lines kept together at a page break                  |
 | `maxLines`, `overflow`                  | `overflow` is `"clip"` \| `"ellipsis"`                       |
 | `role`                                  | `"h1"`..`"h6"` \| `"p"` for a tagged, accessible PDF         |
@@ -4138,7 +4457,8 @@ document before it draws anything.
 ## Columns
 
 `<SplitView>` sets its content in newspaper columns that continue on the next page and balance on the
-last one. `<ColumnBreak />` starts the next column.
+last one. `<ColumnBreak />` starts the next column; `<ColumnSpan>` runs its child across all of them.
+(since rc.1)
 
 ```tsx
 <Page gap={12}>
@@ -4359,6 +4679,22 @@ const bytes = await renderToPdf(<Invoice {...data} />, {
 - `onDiagnostic` - everything the engine has to say about the document, one call per finding, see
   [Output](/docs/pdf/output).
 
+## Measure before you render (since rc.1)
+
+`measure` tells you how big an element is in the space you offer it, without rendering - before the
+PDF is made, in an event handler, an effect or on the server. `document` takes the `<Document>` props it
+is measured in, so its fonts and text defaults count.
+
+```tsx
+import { Text, measure } from "@jasy/react";
+
+const { height } = await measure(<Text size={11}>{note}</Text>, { width: 300 });
+const short = height > 120;
+```
+
+The options are the engine's [`measure`](/docs/pdf/layout#measure-before-you-place) options, with
+`document` as `<Document>` props. It is `async`, so it cannot run inside a render; to decide there, use `<LayoutBuilder>`.
+
 ## A descriptor for a server
 
 `toDocumentDescriptor(element)` stops before the PDF and returns the engine's descriptor: a plain
@@ -4568,6 +4904,7 @@ its language from `LOCALE_ID` too.
 | `open(document, data, options?)`                | Opens the PDF in a new tab, from a click handler.                        |
 | `download(bytes, filename?)` · `open(bytes)`    | The same for a finished PDF, such as a filled form.                      |
 | `preload()`                                     | Loads the font data now, e.g. on a hover, so the next PDF does not wait. |
+| `measure(element, options?)` (since rc.1)   | How big an element is, without rendering; your fonts count.              |
 
 `options` are the engine's [render options](/docs/pdf/output): `{ encrypt: { userPassword } }` for
 [AES-256](/docs/pdf/encryption), `{ accessible: true }` for a [tagged PDF](/docs/pdf/accessibility),
@@ -4766,13 +5103,16 @@ included, and like it, it stays idle on the server.
 ---
 
 Source: https://jasy.dev/docs/invoicing
-Summary: Generate conformant ZUGFeRD and XRechnung e-invoices in Node.js - the PDF/A-3 and the EN-16931 XML - from one typed object, checked with the KoSIT rules and veraPDF.
+Summary: Open source (MIT) - generate conformant ZUGFeRD and XRechnung e-invoices in Node.js - the PDF/A-3 and the EN-16931 XML - from one typed object, checked with the KoSIT rules and veraPDF.
 
 # E-invoices
 
 A ZUGFeRD or XRechnung invoice is a normal-looking PDF that **also** carries the invoice as
 machine-readable XML inside it. The human reads the PDF; the buyer's system reads the embedded EN-16931
 data. Germany now mandates this for B2B and B2G, and the rest of the EU is moving the same way.
+
+`@jasy/e-invoice` is open source (MIT) and is the e-invoice engine in [Ährwerk](https://aehrwerk.de), the
+bakery software by [FH SoftDev](https://fh-softdev.de).
 
 `@jasy/e-invoice` builds both halves from a single typed `Invoice`: a conformant PDF/A-3 with the
 EN-16931 CII XML embedded, with every total and VAT line **computed for you**. No Java, no service, no
@@ -5103,6 +5443,10 @@ const creditNote: Invoice = {
 
 Several are allowed - one correction may settle more than one invoice. The date is optional but is
 what disambiguates a number that repeats across years.
+
+XRechnung in CII holds exactly one (changed in rc.1): its schema (CII D16B) has room for one,
+where Factur-X allows any number. An XRechnung CII naming more is refused with an error, never written
+with the rest dropped; as UBL (`toUBL`) XRechnung holds any number.
 
 ## Attachments
 

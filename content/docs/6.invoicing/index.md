@@ -1,6 +1,6 @@
 ---
-title: ZUGFeRD and XRechnung e-invoices in TypeScript
-description: Generate conformant ZUGFeRD and XRechnung e-invoices in Node.js - the PDF/A-3 and the EN-16931 XML - from one typed object, checked with the KoSIT rules and veraPDF.
+title: Open-source ZUGFeRD and XRechnung e-invoices in TypeScript and Node.js
+description: Open source (MIT) - generate conformant ZUGFeRD and XRechnung e-invoices in Node.js - the PDF/A-3 and the EN-16931 XML - from one typed object, checked with the KoSIT rules and veraPDF.
 navigation:
   title: E-invoices
 ---
@@ -10,6 +10,9 @@ navigation:
 A ZUGFeRD or XRechnung invoice is a normal-looking PDF that **also** carries the invoice as
 machine-readable XML inside it. The human reads the PDF; the buyer's system reads the embedded EN-16931
 data. Germany now mandates this for B2B and B2G, and the rest of the EU is moving the same way.
+
+`@jasy/e-invoice` is open source (MIT) and is the e-invoice engine in [Ährwerk](https://aehrwerk.de), the
+bakery software by [FH SoftDev](https://fh-softdev.de).
 
 `@jasy/e-invoice` builds both halves from a single typed `Invoice`: a conformant PDF/A-3 with the
 EN-16931 CII XML embedded, with every total and VAT line **computed for you**. No Java, no service, no

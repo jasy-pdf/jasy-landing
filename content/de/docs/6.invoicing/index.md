@@ -1,6 +1,6 @@
 ---
-title: ZUGFeRD- und XRechnung-E-Rechnungen in TypeScript
-description: Gültige ZUGFeRD- und XRechnung-E-Rechnungen in Node.js erzeugen - das PDF/A-3 und das EN-16931-XML - aus einem typisierten Objekt, geprüft mit den KoSIT-Regeln und veraPDF.
+title: E-Rechnung in TypeScript und Node.js - ZUGFeRD und XRechnung als Open Source
+description: Open Source (MIT) - gültige ZUGFeRD- und XRechnung-E-Rechnungen in Node.js erzeugen - das PDF/A-3 und das EN-16931-XML - aus einem typisierten Objekt, geprüft mit den KoSIT-Regeln und veraPDF.
 navigation:
   title: E-Rechnungen
 ---
@@ -11,6 +11,9 @@ Eine ZUGFeRD- oder XRechnung-Rechnung ist ein PDF, das ganz normal aussieht und 
 als maschinenlesbares XML in sich trägt. Der Mensch liest das PDF, das System des Käufers liest die
 eingebetteten EN-16931-Daten. Deutschland schreibt das für B2B und B2G inzwischen vor, und der Rest der EU
 geht denselben Weg.
+
+`@jasy/e-invoice` ist Open Source (MIT) und die E-Rechnungs-Engine in [Ährwerk](https://aehrwerk.de), der
+Bäckerei-Software von [FH SoftDev](https://fh-softdev.de).
 
 `@jasy/e-invoice` baut beide Hälften aus einer einzigen typisierten `Invoice`: ein gültiges PDF/A-3 mit
 eingebettetem EN-16931-CII-XML, jede Summe und jede Steuerzeile **für Sie berechnet**. Kein Java, kein

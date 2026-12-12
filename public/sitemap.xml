@@ -124,14 +124,14 @@
   </url>
   <url>
     <loc>https://jasy.dev/docs/pdf/layout</loc>
-    <lastmod>2026-11-05</lastmod>
+    <lastmod>2026-12-06</lastmod>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://jasy.dev/docs/pdf/layout"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://jasy.dev/de/docs/pdf/layout"/>
   </url>
   <url>
     <loc>https://jasy.dev/docs/pdf/text</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-11-28</lastmod>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://jasy.dev/docs/pdf/text"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://jasy.dev/de/docs/pdf/text"/>
@@ -145,7 +145,7 @@
   </url>
   <url>
     <loc>https://jasy.dev/docs/pdf/images</loc>
-    <lastmod>2026-11-05</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://jasy.dev/docs/pdf/images"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://jasy.dev/de/docs/pdf/images"/>
@@ -159,21 +159,21 @@
   </url>
   <url>
     <loc>https://jasy.dev/docs/pdf/pages</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://jasy.dev/docs/pdf/pages"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://jasy.dev/de/docs/pdf/pages"/>
   </url>
   <url>
     <loc>https://jasy.dev/docs/pdf/columns</loc>
-    <lastmod>2026-11-06</lastmod>
+    <lastmod>2026-12-06</lastmod>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://jasy.dev/docs/pdf/columns"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://jasy.dev/de/docs/pdf/columns"/>
   </url>
   <url>
     <loc>https://jasy.dev/docs/pdf/positioning</loc>
-    <lastmod>2026-11-05</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://jasy.dev/docs/pdf/positioning"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://jasy.dev/de/docs/pdf/positioning"/>
@@ -187,7 +187,7 @@
   </url>
   <url>
     <loc>https://jasy.dev/docs/pdf/emoji</loc>
-    <lastmod>2026-11-06</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://jasy.dev/docs/pdf/emoji"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://jasy.dev/de/docs/pdf/emoji"/>
@@ -201,7 +201,7 @@
   </url>
   <url>
     <loc>https://jasy.dev/docs/pdf/rotate</loc>
-    <lastmod>2026-11-05</lastmod>
+    <lastmod>2026-11-28</lastmod>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://jasy.dev/docs/pdf/rotate"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://jasy.dev/de/docs/pdf/rotate"/>
@@ -215,21 +215,21 @@
   </url>
   <url>
     <loc>https://jasy.dev/docs/pdf/drawing</loc>
-    <lastmod>2026-11-06</lastmod>
+    <lastmod>2026-11-28</lastmod>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://jasy.dev/docs/pdf/drawing"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://jasy.dev/de/docs/pdf/drawing"/>
   </url>
   <url>
     <loc>https://jasy.dev/docs/pdf/forms</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-12-06</lastmod>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://jasy.dev/docs/pdf/forms"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://jasy.dev/de/docs/pdf/forms"/>
   </url>
   <url>
     <loc>https://jasy.dev/docs/pdf/output</loc>
-    <lastmod>2026-11-09</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://jasy.dev/docs/pdf/output"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://jasy.dev/de/docs/pdf/output"/>
@@ -244,14 +244,14 @@
   </url>
   <url>
     <loc>https://jasy.dev/docs/vue/components</loc>
-    <lastmod>2026-11-06</lastmod>
+    <lastmod>2026-12-06</lastmod>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://jasy.dev/docs/vue/components"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://jasy.dev/de/docs/vue/components"/>
   </url>
   <url>
     <loc>https://jasy.dev/docs/vue/data-and-assets</loc>
-    <lastmod>2026-11-06</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://jasy.dev/docs/vue/data-and-assets"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://jasy.dev/de/docs/vue/data-and-assets"/>
@@ -274,14 +274,14 @@
   </url>
   <url>
     <loc>https://jasy.dev/docs/react/components</loc>
-    <lastmod>2026-11-06</lastmod>
+    <lastmod>2026-12-06</lastmod>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://jasy.dev/docs/react/components"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://jasy.dev/de/docs/react/components"/>
   </url>
   <url>
     <loc>https://jasy.dev/docs/react/data-and-assets</loc>
-    <lastmod>2026-11-06</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://jasy.dev/docs/react/data-and-assets"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://jasy.dev/de/docs/react/data-and-assets"/>
@@ -296,7 +296,7 @@
   </url>
   <url>
     <loc>https://jasy.dev/docs/angular/service-and-preview</loc>
-    <lastmod>2026-11-09</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://jasy.dev/docs/angular/service-and-preview"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://jasy.dev/de/docs/angular/service-and-preview"/>
@@ -318,7 +318,7 @@
   </url>
   <url>
     <loc>https://jasy.dev/docs/invoicing/invoice-model</loc>
-    <lastmod>2026-11-09</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://jasy.dev/docs/invoicing/invoice-model"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://jasy.dev/de/docs/invoicing/invoice-model"/>
@@ -361,14 +361,14 @@
   </url>
   <url>
     <loc>https://jasy.dev/de/docs/pdf/layout</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-12-06</lastmod>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://jasy.dev/docs/pdf/layout"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://jasy.dev/de/docs/pdf/layout"/>
   </url>
   <url>
     <loc>https://jasy.dev/de/docs/pdf/emoji</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://jasy.dev/docs/pdf/emoji"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://jasy.dev/de/docs/pdf/emoji"/>
@@ -382,7 +382,7 @@
   </url>
   <url>
     <loc>https://jasy.dev/de/docs/pdf/rotate</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-11-28</lastmod>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://jasy.dev/docs/pdf/rotate"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://jasy.dev/de/docs/pdf/rotate"/>
@@ -396,28 +396,28 @@
   </url>
   <url>
     <loc>https://jasy.dev/de/docs/pdf/drawing</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-11-28</lastmod>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://jasy.dev/docs/pdf/drawing"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://jasy.dev/de/docs/pdf/drawing"/>
   </url>
   <url>
     <loc>https://jasy.dev/de/docs/pdf/forms</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-12-06</lastmod>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://jasy.dev/docs/pdf/forms"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://jasy.dev/de/docs/pdf/forms"/>
   </url>
   <url>
     <loc>https://jasy.dev/de/docs/pdf/output</loc>
-    <lastmod>2026-11-09</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://jasy.dev/docs/pdf/output"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://jasy.dev/de/docs/pdf/output"/>
   </url>
   <url>
     <loc>https://jasy.dev/de/docs/pdf/text</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-11-28</lastmod>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://jasy.dev/docs/pdf/text"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://jasy.dev/de/docs/pdf/text"/>
@@ -431,7 +431,7 @@
   </url>
   <url>
     <loc>https://jasy.dev/de/docs/pdf/images</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://jasy.dev/docs/pdf/images"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://jasy.dev/de/docs/pdf/images"/>
@@ -445,21 +445,21 @@
   </url>
   <url>
     <loc>https://jasy.dev/de/docs/pdf/pages</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://jasy.dev/docs/pdf/pages"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://jasy.dev/de/docs/pdf/pages"/>
   </url>
   <url>
     <loc>https://jasy.dev/de/docs/pdf/columns</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-12-06</lastmod>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://jasy.dev/docs/pdf/columns"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://jasy.dev/de/docs/pdf/columns"/>
   </url>
   <url>
     <loc>https://jasy.dev/de/docs/pdf/positioning</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://jasy.dev/docs/pdf/positioning"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://jasy.dev/de/docs/pdf/positioning"/>
@@ -481,14 +481,14 @@
   </url>
   <url>
     <loc>https://jasy.dev/de/docs/vue/components</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-12-06</lastmod>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://jasy.dev/docs/vue/components"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://jasy.dev/de/docs/vue/components"/>
   </url>
   <url>
     <loc>https://jasy.dev/de/docs/vue/data-and-assets</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://jasy.dev/docs/vue/data-and-assets"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://jasy.dev/de/docs/vue/data-and-assets"/>
@@ -511,14 +511,14 @@
   </url>
   <url>
     <loc>https://jasy.dev/de/docs/react/components</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-12-06</lastmod>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://jasy.dev/docs/react/components"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://jasy.dev/de/docs/react/components"/>
   </url>
   <url>
     <loc>https://jasy.dev/de/docs/react/data-and-assets</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://jasy.dev/docs/react/data-and-assets"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://jasy.dev/de/docs/react/data-and-assets"/>
@@ -533,7 +533,7 @@
   </url>
   <url>
     <loc>https://jasy.dev/de/docs/angular/service-and-preview</loc>
-    <lastmod>2026-11-09</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://jasy.dev/docs/angular/service-and-preview"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://jasy.dev/de/docs/angular/service-and-preview"/>
@@ -555,7 +555,7 @@
   </url>
   <url>
     <loc>https://jasy.dev/de/docs/invoicing/invoice-model</loc>
-    <lastmod>2026-11-09</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://jasy.dev/docs/invoicing/invoice-model"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://jasy.dev/de/docs/invoicing/invoice-model"/>

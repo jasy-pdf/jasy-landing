@@ -2,6 +2,8 @@
 
 > Declarative, component-based PDF generation in pure TypeScript, inspired by Flutter's widget tree. ZUGFeRD / XRechnung / Factur-X e-invoices are built in. No headless browser, no Java - the low-level PDF byte stream is hand-written, and text is laid out with real font metrics, so word-wrapping and pagination are computed, not guessed. It renders in Node and in the browser.
 
+jasy is open source (MIT, free), at its 1.0 release candidate (`latest` on npm), and is made by Florian Heuberger / FH SoftDev (https://fh-softdev.de). It runs everywhere JavaScript runs - Node.js and the browser - and plugs into any stack: plain functions, Vue, Nuxt, React and Angular.
+
 jasy (npm scope `@jasy`, MIT, by Florian Heuberger) lets you describe a document as a tree of components - `Document`, `Page`, `Column`, `Row`, `Box`, `Text`, `Paragraph`, `Image`, `Svg`, `Canvas`, `Table`, `Positioned`, `Flow`, form fields and more - and renders it to a PDF. Text styles cascade like CSS/Flutter, content paginates correctly across pages (repeating table headers, headers and footers, newspaper columns), and TrueType/WOFF fonts embed subsetted. The same documents can be authored as Vue components (`@jasy/vue`, `@jasy/nuxt`) or React components (`@jasy/react`), and Angular gets a service and a signal-based preview (`@jasy/angular`).
 
 Install: `pnpm add @jasy/pdf`. Minimal example:
@@ -25,7 +27,7 @@ const bytes = await renderToPdf(
 );
 ```
 
-The strategic focus is **e-invoicing**: `@jasy/e-invoice` turns a typed `Invoice` into a conformant **PDF/A-3 with embedded EN-16931 CII/UBL XML**, checked with the official KoSIT EN-16931 + XRechnung Schematron and veraPDF (PDF/A). It is the dependency-light Node answer to Java's Mustangproject, PHP's horstoeko/zugferd and Python's factur-x.
+The strategic focus is **e-invoicing**: `@jasy/e-invoice` turns a typed `Invoice` into a conformant **PDF/A-3 with embedded EN-16931 CII/UBL XML**, checked with the official KoSIT EN-16931 + XRechnung Schematron and veraPDF (PDF/A). It is the dependency-light Node answer to Java's Mustangproject, PHP's horstoeko/zugferd and Python's factur-x. It is the e-invoice engine in Ährwerk (https://aehrwerk.de), FH SoftDev's bakery software: XRechnung for public authorities, ZUGFeRD for businesses.
 
 ## Docs
 

@@ -26,7 +26,7 @@ leaves your machine.
 
 ## Install
 
-Pick the package for what you want to do. jasy is in beta, and `latest` is the beta.
+Pick the package for what you want to do. jasy is at its 1.0 release candidate, and `latest` installs it.
 
 ```bash
 pnpm add @jasy/pdf             # build PDFs
