@@ -7,11 +7,12 @@ import data from "~/data/benchmark.json";
 import { highlightTs } from "~/composables/useShiki";
 import VuePdfEmbed from "vue-pdf-embed";
 
-// The six cases, exactly the files the runner imports. Shown, not summarized: the only way to judge a
+// The seven cases, exactly the files the runner imports. Shown, not summarized: the only way to judge a
 // benchmark is to read what each engine was actually asked to do.
 import boxesSrc from "~/benchmark-sources/boxes.ts?raw";
 import canvasSrc from "~/benchmark-sources/canvas.ts?raw";
 import documentSrc from "~/benchmark-sources/document.ts?raw";
+import pageCountSrc from "~/benchmark-sources/page-count.ts?raw";
 import svgSrc from "~/benchmark-sources/svg.ts?raw";
 import textSrc from "~/benchmark-sources/text.ts?raw";
 import typographySrc from "~/benchmark-sources/typography.ts?raw";
@@ -23,7 +24,7 @@ const localizedTo = useLocalizedTo();
 const OG_TITLE = computed(() => t("benchmark.ogTitle"));
 const OG_DESC = computed(() => t("benchmark.ogDescription"));
 const OG_IMAGE = "https://jasy.dev/img/og-benchmark.png";
-const OG_ALT = "jasy benchmark: 3.6x faster than react-pdf, 2.4x faster than pdfmake, 12 of 12";
+const OG_ALT = "jasy benchmark: 4.4x faster than react-pdf, 2.3x faster than pdfmake, 14 of 14";
 
 useHead({ title: () => t("benchmark.title") });
 useSeoMeta({
@@ -48,6 +49,7 @@ const SOURCES: Record<string, string> = {
   boxes: boxesSrc,
   canvas: canvasSrc,
   document: documentSrc,
+  "page-count": pageCountSrc,
   svg: svgSrc,
   text: textSrc,
   typography: typographySrc,
