@@ -2920,8 +2920,8 @@ const bytes = await renderToBytes(doc, {
 | `description`  | free text shown next to the file                                         |
 
 `relationship` says what the file IS to the document rather than how it is stored, and a validator
-checks it: ZUGFeRD requires `"Data"` for its `factur-x.xml`, because the XML **is** the invoice, not a
-supplement to it. Attachments are written as **associated files**, which is what PDF/A-3 and PDF 2.0
+checks it: ZUGFeRD marks its invoice XML `"Alternative"` (changed in rc.2), the same invoice as
+the page in machine form, which Germany requires; a supporting file next to it is a `"Supplement"`. Attachments are written as **associated files**, which is what PDF/A-3 and PDF 2.0
 require - a plain `/EmbeddedFiles` entry would not satisfy either.
 
 ### Reading them back (since beta.4)
@@ -5145,7 +5145,8 @@ That is the whole shape of it. For an invoice you can paste and run end to end, 
 
 ## What you get
 
-- A **PDF/A-3** with the `factur-x.xml` embedded, a Factur-X XMP packet and an sRGB output intent -
+- A **PDF/A-3** with the `factur-x.xml` embedded (`xrechnung.xml` for XRechnung (changed in rc.2)),
+  a Factur-X XMP packet and an sRGB output intent -
   the structure conformance checkers expect.
 - The **EN-16931 CII XML**, the legally relevant part, also returned standalone for portal upload.
 - **Totals by construction:** line nets, the document totals and the VAT breakdown are derived from

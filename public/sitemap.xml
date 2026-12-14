@@ -229,7 +229,7 @@
   </url>
   <url>
     <loc>https://jasy.dev/docs/pdf/output</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-14</lastmod>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://jasy.dev/docs/pdf/output"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://jasy.dev/de/docs/pdf/output"/>
@@ -310,7 +310,7 @@
   </url>
   <url>
     <loc>https://jasy.dev/docs/invoicing</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-14</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://jasy.dev/docs/invoicing"/>
@@ -410,7 +410,7 @@
   </url>
   <url>
     <loc>https://jasy.dev/de/docs/pdf/output</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-14</lastmod>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://jasy.dev/docs/pdf/output"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://jasy.dev/de/docs/pdf/output"/>
@@ -590,7 +590,7 @@
   </url>
   <url>
     <loc>https://jasy.dev/de/docs/invoicing</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-14</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://jasy.dev/docs/invoicing"/>
