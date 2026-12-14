@@ -45,7 +45,8 @@ That is the whole shape of it. For an invoice you can paste and run end to end, 
 
 ## What you get
 
-- A **PDF/A-3** with the `factur-x.xml` embedded, a Factur-X XMP packet and an sRGB output intent -
+- A **PDF/A-3** with the `factur-x.xml` embedded (`xrechnung.xml` for XRechnung :since{v="rc.2" changed}),
+  a Factur-X XMP packet and an sRGB output intent -
   the structure conformance checkers expect.
 - The **EN-16931 CII XML**, the legally relevant part, also returned standalone for portal upload.
 - **Totals by construction:** line nets, the document totals and the VAT breakdown are derived from

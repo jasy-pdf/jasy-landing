@@ -46,7 +46,8 @@ steht im [vollständigen Beispiel](/de/docs/invoicing/complete-example).
 
 ## Was Sie bekommen
 
-- Ein **PDF/A-3** mit eingebetteter `factur-x.xml`, einem Factur-X-XMP-Paket und einem sRGB-Output-Intent -
+- Ein **PDF/A-3** mit eingebetteter `factur-x.xml` (`xrechnung.xml` bei XRechnung :since{v="rc.2" changed}),
+  einem Factur-X-XMP-Paket und einem sRGB-Output-Intent -
   die Struktur, die Prüfprogramme erwarten.
 - Das **EN-16931-CII-XML**, den rechtlich maßgeblichen Teil, zusätzlich einzeln für den Upload in ein Portal.
 - **Summen, die per Konstruktion stimmen:** Zeilennetto, Belegsummen und Steueraufschlüsselung werden aus
