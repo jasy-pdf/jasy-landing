@@ -5102,6 +5102,156 @@ included, and like it, it stays idle on the server.
 
 ---
 
+Source: https://jasy.dev/docs/invoicing/migrate-rc2
+Summary: "@jasy/e-invoice 1.0.0-rc.2 renamed 40 invoice fields. Who is affected, what you see, and every field with its new place - before and after, byte for byte the same XML."
+
+# Upgrading from rc.1 (changed in rc.2)
+
+`@jasy/e-invoice` **1.0.0-rc.2 renames 40 fields of the `Invoice` object.** If your invoice sets one
+of them, it stops rendering until you move it. This page is everything you need to do that.
+
+## Am I affected?
+
+Only if your invoice uses one of the fields in the table below. A minimal invoice - `number`,
+`issueDate`, `currency`, `seller`, `buyer`, `lines` - is **not** affected.
+
+If you are, you will know at once: rendering stops with an `Rc1InvoiceError`, and its message lists
+**every** field to move, with its new place. One run shows all of them - nothing is silently dropped,
+no invoice goes out with a missing IBAN.
+
+```
+This invoice uses fields that moved in @jasy/e-invoice 1.0.0-rc.2:
+  dueDate  ->  payment.terms[0].dueDate
+  payment.iban  ->  payment.means[0].account.iban
+  payment.terms  ->  payment.terms[0].description
+The whole table: https://jasy.dev/docs/invoicing/migrate-rc2
+```
+
+`en16931Problems()` and `xrechnungProblems()` say the same, one sentence per field.
+
+## Why it changed
+
+rc.2 can [read](/docs/invoicing/reading) any e-invoice into the same model you write with. A received invoice
+can carry two bank accounts, three sets of payment terms, one note per subject, identifiers with a
+scheme - the rc.1 shape had room for one of each. The model now has every place the standard has, so
+it never needs reshaping again: **from rc.2 on, fields are only ever added.** A test freezes the
+fields so that this cannot happen again unnoticed.
+
+## Before and after
+
+**Before (rc.1):**
+
+```ts
+seller: {
+  name: "Northwind GmbH",
+  address: { city: "Berlin", country: "DE" },
+  electronicAddress: "billing@northwind.de",
+  contact: { name: "A. Schmidt", email: "billing@northwind.de" },
+},
+dueDate: "2026-10-09",
+notes: ["Thank you for your order."],
+payment: {
+  meansCode: "58",
+  iban: "DE89370400440532013000",
+  terms: "Payable within 30 days.",
+},
+```
+
+**After (rc.2):**
+
+```ts
+seller: {
+  name: "Northwind GmbH",
+  address: { city: "Berlin", country: "DE" },
+  electronicAddress: { id: "billing@northwind.de", scheme: "EM" },
+  contacts: [{ name: "A. Schmidt", email: "billing@northwind.de" }],
+},
+notes: [{ text: "Thank you for your order." }],
+payment: {
+  means: [{ code: "58", account: { iban: "DE89370400440532013000" } }],
+  terms: [{ dueDate: "2026-10-09", description: "Payable within 30 days." }],
+},
+```
+
+Moved this way, an invoice writes **the same XML rc.1 wrote** - that is tested byte for byte, in both
+profiles.
+
+## Every field that moved
+
+`[0]` is the first entry of the new list - for a single value, the only one. Fields that land in the
+same entry share it: `payment.iban`, `payment.bic` and `payment.meansCode` all go into the one
+`payment.means[0]`.
+
+| rc.1                                   | rc.2                                   | Note                                                       |
+| -------------------------------------- | -------------------------------------- | ---------------------------------------------------------- |
+| `dueDate`                              | `payment.terms[0].dueDate`             |                                                            |
+| `purchaseOrderRef`                     | `purchaseOrder.id`                     |                                                            |
+| `salesOrderRef`                        | `salesOrder.id`                        |                                                            |
+| `contractRef`                          | `contract.id`                          |                                                            |
+| `projectRef`                           | `project.id`                           |                                                            |
+| `tenderRef`                            | `tenders[0].id`                        |                                                            |
+| `objectRef`                            | `invoicedObjects[0].id`                |                                                            |
+| `buyerAccountingRef`                   | `buyerAccountingRefs[0].id`            |                                                            |
+| `notes[]` (a string)                   | `notes[].text`                         | each note is { text }                                      |
+| `noteSubjectCode`                      | `notes[].subjectCode`                  | per note                                                   |
+| `precedingInvoices[].number`           | `precedingInvoices[].id`               |                                                            |
+| `supportingDocuments[].reference`      | `supportingDocuments[].id`             |                                                            |
+| `supportingDocuments[].description`    | `supportingDocuments[].name`           |                                                            |
+| `payeeName`                            | `payee.name`                           |                                                            |
+| `payeeIdentifier`                      | `payee.identifiers[0].id`              |                                                            |
+| `payeeLegalRegistrationId`             | `payee.legalRegistration.id`           |                                                            |
+| `seller.identifier`                    | `seller.identifiers[0].id`             |                                                            |
+| `seller.legalRegistrationId`           | `seller.legalRegistration.id`          |                                                            |
+| `seller.additionalLegalInfo`           | `seller.description`                   |                                                            |
+| `seller.electronicAddress` (a string)  | `seller.electronicAddress.id`          | with scheme: "EM" for an email, as rc.1 wrote it           |
+| `seller.contact`                       | `seller.contacts[0]`                   |                                                            |
+| `buyer.identifier`                     | `buyer.identifiers[0].id`              |                                                            |
+| `buyer.legalRegistrationId`            | `buyer.legalRegistration.id`           |                                                            |
+| `buyer.electronicAddress` (a string)   | `buyer.electronicAddress.id`           | with scheme: "EM" for an email, as rc.1 wrote it           |
+| `buyer.contact`                        | `buyer.contacts[0]`                    |                                                            |
+| `delivery.recipientName`               | `delivery.shipTo.name`                 |                                                            |
+| `delivery.locationId`                  | `delivery.shipTo.identifiers[0].id`    |                                                            |
+| `delivery.address`                     | `delivery.shipTo.address`              |                                                            |
+| `lines[].standardItemId` (a string)    | `lines[].standardItemId.id`            | with scheme: "0160" for a GTIN, as rc.1 wrote it           |
+| `lines[].note`                         | `lines[].notes[0].text`                |                                                            |
+| `lines[].objectRef`                    | `lines[].objectRefs[0].id`             |                                                            |
+| `lines[].orderLineRef`                 | `lines[].purchaseOrder.lineId`         |                                                            |
+| `lines[].buyerAccountingRef`           | `lines[].buyerAccountingRefs[0].id`    |                                                            |
+| `lines[].allowancesCharges[].vat`      | (remove it)                            | a line allowance has no VAT of its own, the line's applies |
+| `payment.meansCode`                    | `payment.means[0].code`                |                                                            |
+| `payment.meansText`                    | `payment.means[0].text`                |                                                            |
+| `payment.iban`                         | `payment.means[0].account.iban`        |                                                            |
+| `payment.accountName`                  | `payment.means[0].account.name`        |                                                            |
+| `payment.bic`                          | `payment.means[0].account.bic`         |                                                            |
+| `payment.terms` (a string)             | `payment.terms[0].description`         |                                                            |
+| `payment.cashDiscounts`                | `payment.terms[0].cashDiscounts`       |                                                            |
+| `payment.directDebit.mandateReference` | `payment.terms[0].mandateReference`    |                                                            |
+| `payment.directDebit.creditorId`       | `payment.creditorId`                   |                                                            |
+| `payment.directDebit.debitedIban`      | `payment.means[0].debitedAccount.iban` |                                                            |
+
+## For AI coding assistants
+
+Paste this into your assistant, or point it at this page:
+
+```text
+Migrate this code from @jasy/e-invoice 1.0.0-rc.1 to rc.2. Rewrite every object passed to
+renderZugferd, toCII, toUBL, computeInvoice, en16931Problems or xrechnungProblems:
+- Apply the table on https://jasy.dev/docs/invoicing/migrate-rc2 exactly; it is complete.
+  Leave every field that is not in it as it is.
+- "[0]" means a one-entry list: payment.iban: "X" becomes payment: { means: [{ account: { iban: "X" } }] }.
+- Fields that land in the same list entry share it: meansCode, meansText, iban, accountName, bic and
+  directDebit.debitedIban all go into payment.means[0]; dueDate, terms, cashDiscounts and
+  directDebit.mandateReference all go into payment.terms[0].
+- notes: ["a", "b"] with noteSubjectCode: "X" becomes
+  notes: [{ text: "a", subjectCode: "X" }, { text: "b", subjectCode: "X" }].
+- A string electronicAddress becomes { id, scheme: "EM" }; a string standardItemId becomes
+  { id, scheme: "0160" } - the schemes rc.1 wrote, so the XML stays the same.
+- Remove vat from line-level allowances and charges.
+- Done when computeInvoice(invoice) no longer throws Rc1InvoiceError.
+```
+
+---
+
 Source: https://jasy.dev/docs/invoicing
 Summary: Open source (MIT) - generate conformant ZUGFeRD and XRechnung e-invoices in Node.js - the PDF/A-3 and the EN-16931 XML - from one typed object, checked with the KoSIT rules and veraPDF.
 
@@ -5173,6 +5323,11 @@ handful.** Fill in the few that are mandatory, add detail only where your case c
 library computes every total and writes the conformant XML underneath. Each field maps to a real
 business term (its `BT-` / `BG-` code lives in the type, for when you ever need it).
 
+::callout{type="warning"}
+**Coming from rc.1?** rc.2 renamed 40 fields - payment, parties, references, notes. The
+[migration page](/docs/invoicing/migrate-rc2) lists every one, with before and after.
+::
+
 ## The smallest invoice
 
 This is already a complete, conformant invoice. Everything else on this page is optional.
@@ -5208,7 +5363,7 @@ const invoice: Invoice = {
 `number`, `issueDate`, `currency`, `seller`, `buyer` and at least one line - that is the whole
 requirement. Hand it to [`renderZugferd`](/docs/invoicing) and out come the PDF and the XML.
 
-## Seller and buyer
+## Seller and buyer (changed in rc.2)
 
 Both parties take the same shape. A **name** and an **address** (only the `country` is required) are
 mandatory; everything else is opt-in.
@@ -5218,20 +5373,24 @@ seller: {
   name: "Northwind GmbH", // registered legal name
   vatId: "DE265013614", // needed whenever you charge VAT
   address: { line1: "Hauptstrasse 1", city: "Berlin", postCode: "10115", country: "DE" },
-  contact: { name: "A. Schmidt", email: "billing@northwind.de", phone: "+49 30 123456" },
-  electronicAddress: "billing@northwind.de", // required for XRechnung / Peppol
+  contacts: [{ name: "A. Schmidt", email: "billing@northwind.de", phone: "+49 30 123456" }],
+  electronicAddress: { id: "billing@northwind.de", scheme: "EM" }, // required for XRechnung / Peppol
 },
 ```
 
-Other handy fields: `tradingName`, `taxNumber` (Steuernummer), `legalRegistrationId`
-(Handelsregisternummer) and `additionalLegalInfo` (BT-33, the legal footer line - share capital,
-managing director). The `buyer` mirrors all of it.
+Other handy fields: `tradingName`, `taxNumber` (Steuernummer), `legalRegistration`
+(`{ id: "HRB 12345" }`, the Handelsregisternummer), `description` (BT-33, the legal footer line - share
+capital, managing director) and `identifiers` (a GLN or similar, `[{ id, scheme: "0088" }]`). The
+`buyer` mirrors all of it.
+
+The electronic address names its scheme: `"EM"` for an email, `"0204"` for a Leitweg-ID, `"9930"` for
+a German VAT id on Peppol.
 
 The address takes more than the four above when you need them: `line2` and `line3` for a second and
 third street line, and `subdivision` for a region, county or state (BT-39 / BT-54). Only `country` is
 mandatory.
 
-## Lines
+## Lines (changed in rc.2)
 
 Each line names an item, a quantity in a unit, the net unit price and its VAT. The library multiplies
 and sums - you never add up a line yourself.
@@ -5256,8 +5415,9 @@ lines: [
 ],
 ```
 
-More per line when you need it: `sellerItemId` / `buyerItemId` / `standardItemId` (a GTIN),
-`priceBaseQuantity` (a price "per 100"), per-line `allowancesCharges`, and a free-text `note`.
+More per line when you need it: `sellerItemId` / `buyerItemId` / `standardItemId` (a GTIN,
+`{ id, scheme: "0160" }`), `priceBaseQuantity` (a price "per 100"), per-line `allowancesCharges` (no
+`vat` of their own - the line's applies) and free-text `notes: [{ text }]`.
 
 And, for the customers who reconcile automatically:
 
@@ -5268,10 +5428,10 @@ And, for the customers who reconcile automatically:
   unit: "C62",
   netUnitPrice: 480,
   vat: { category: "S", ratePercent: 19 },
-  orderLineRef: "12",            // which line of their order this settles (BT-132)
-  objectRef: "METER-99213",      // the thing being invoiced (BT-128)
-  buyerAccountingRef: "CC-4712", // their cost center, for this line (BT-133)
-  originCountry: "CH",           // country of origin (BT-159)
+  purchaseOrder: { lineId: "12" },              // which line of their order this settles (BT-132)
+  objectRefs: [{ id: "METER-99213" }],          // the thing being invoiced (BT-128)
+  buyerAccountingRefs: [{ id: "CC-4712" }],     // their cost center, for this line (BT-133)
+  originCountry: "CH",                          // country of origin (BT-159)
 }
 ```
 
@@ -5307,39 +5467,43 @@ const invoice: Invoice = {
 
 Reach for these as your case calls for them. None are required.
 
-**Dates and references**
+**References** (changed in rc.2)
 
 ```ts
-dueDate: "2026-07-05",
 buyerReference: "04011000-12345-34", // the Leitweg-ID - MANDATORY for XRechnung (B2G)
-purchaseOrderRef: "PO-7782",   // their order number (BT-13)
-salesOrderRef: "SO-1190",      // yours (BT-14)
-contractRef: "C-2026-09",
-projectRef: "New hall 4",      // project the invoice belongs to (BT-11)
-tenderRef: "VgV-2026-0031",    // tender or lot, for public procurement (BT-17)
-objectRef: "METER-99213",      // what is being invoiced, when it is a thing (BT-18)
-buyerAccountingRef: "CC-4711", // their cost center (BT-19)
-notes: ["Thank you for your business."],
-noteSubjectCode: "AAI",        // what the notes are about, coded (BT-21)
+purchaseOrder: { id: "PO-7782" },          // their order number (BT-13)
+salesOrder: { id: "SO-1190" },             // yours (BT-14)
+contract: { id: "C-2026-09" },
+project: { id: "New hall 4" },             // project the invoice belongs to (BT-11)
+tenders: [{ id: "VgV-2026-0031" }],        // tender or lot, for public procurement (BT-17)
+invoicedObjects: [{ id: "METER-99213" }],  // what is being invoiced, when it is a thing (BT-18)
+buyerAccountingRefs: [{ id: "CC-4711" }],  // their cost center (BT-19)
+notes: [{ text: "Thank you for your business.", subjectCode: "AAI" }], // subject coded (BT-21)
 ```
 
-Large customers often insist on `buyerAccountingRef`: it is what lets their accounting route the
-invoice without a person reading it. Both parties can also carry a directory identifier - a GLN or
-similar - as `seller.identifier` (BT-29) and `buyer.identifier` (BT-46).
+Large customers often insist on `buyerAccountingRefs`: it is what lets their accounting route the
+invoice without a person reading it. Both parties can also carry directory identifiers - a GLN or
+similar - as `seller.identifiers` (BT-29) and `buyer.identifiers` (BT-46). The due date belongs to the
+payment terms, below.
 
-**Payment** - so the buyer knows where and how to pay:
+**Payment** (changed in rc.2) - so the buyer knows where and how to pay:
 
 ```ts
 payment: {
-  meansCode: "58", // SEPA credit transfer (UNCL 4461); "30" is a plain credit transfer
-  iban: "DE89370400440532013000",
-  bic: "COBADEFFXXX",
-  accountName: "Northwind GmbH",
-  terms: "Payable within 14 days, net.",
+  means: [
+    {
+      code: "58", // SEPA credit transfer (UNCL 4461); "30" is a plain credit transfer
+      text: "SEPA credit transfer", // BT-82, when a code alone does not say it
+      account: { iban: "DE89370400440532013000", bic: "COBADEFFXXX", name: "Northwind GmbH" },
+    },
+  ],
+  terms: [{ dueDate: "2026-07-05", description: "Payable within 14 days, net." }],
   reference: "RE-2026-0184", // BT-83, what the payer should quote; defaults to the invoice number
-  meansText: "SEPA direct debit", // BT-82, when a code alone does not say it
 },
 ```
+
+`means` and `terms` are lists because the standard allows more than one - two accounts to pay into,
+or a second set of terms. The common case is one entry each.
 
 `reference` is the remittance information - the string the payer puts on the transfer. Leave it out
 and the invoice number is used, which is what you want almost always.
@@ -5353,11 +5517,15 @@ taken. So it lives in the payment terms:
 
 ```ts
 payment: {
-  iban: "DE89370400440532013000",
-  terms: "Payable within 30 days.",
-  cashDiscounts: [
-    { days: 14, percent: 2 },  // 2% if paid within 14 days
-    { days: 30, percent: 1 },
+  means: [{ code: "58", account: { iban: "DE89370400440532013000" } }],
+  terms: [
+    {
+      description: "Payable within 30 days.",
+      cashDiscounts: [
+        { days: 14, percent: 2 },  // 2% if paid within 14 days
+        { days: 30, percent: 1 },
+      ],
+    },
   ],
 },
 ```
@@ -5382,12 +5550,14 @@ When you collect rather than being paid, the payer needs to recognize the debit 
 
 ```ts
 payment: {
-  meansCode: "59", // SEPA direct debit (UNCL 4461); "58" is a SEPA credit transfer
-  directDebit: {
-    mandateReference: "MND-2024-00871", // the mandate they signed (BT-89)
-    creditorId: "DE98ZZZ09999999999",   // your creditor identifier (BT-90)
-    debitedIban: "DE02120300000000202051", // the account to be debited (BT-91)
-  },
+  means: [
+    {
+      code: "59", // SEPA direct debit (UNCL 4461); "58" is a SEPA credit transfer
+      debitedAccount: { iban: "DE02120300000000202051" }, // the account to be debited (BT-91)
+    },
+  ],
+  creditorId: "DE98ZZZ09999999999", // your creditor identifier (BT-90)
+  terms: [{ mandateReference: "MND-2024-00871" }], // the mandate they signed (BT-89)
 },
 ```
 
@@ -5428,7 +5598,7 @@ pre-flight reports the disagreement with both figures.
 The page then reads `Framework agreement (10% of €3,980.00) -€398.00` instead of an unexplained
 `-€398.00`.
 
-## Credit notes and corrections
+## Credit notes and corrections (changed in rc.2)
 
 A credit note that does not say what it corrects cannot be matched to its original, and the original
 is what an auditor searches for:
@@ -5437,7 +5607,7 @@ is what an auditor searches for:
 const creditNote: Invoice = {
   number: "CN-2026-0011",
   type: 381, // credit note
-  precedingInvoices: [{ number: "INV-2026-0187", issueDate: "2026-08-14" }],
+  precedingInvoices: [{ id: "INV-2026-0187", issueDate: "2026-08-14" }],
   // ... the rest as usual
 };
 ```
@@ -5449,7 +5619,7 @@ XRechnung in CII holds exactly one (changed in rc.1): its schema (CII D16B) has 
 where Factur-X allows any number. An XRechnung CII naming more is refused with an error, never written
 with the rest dropped; as UBL (`toUBL`) XRechnung holds any number.
 
-## Attachments
+## Attachments (changed in rc.2)
 
 A timesheet, a proof of service, a delivery note. Anyone billing by effort has one, and sending it
 separately by e-mail loses exactly the advantage e-invoicing exists for:
@@ -5457,8 +5627,8 @@ separately by e-mail loses exactly the advantage e-invoicing exists for:
 ```ts
 supportingDocuments: [
   {
-    reference: "TIMESHEET-09",
-    description: "Timesheet September",
+    id: "TIMESHEET-09",
+    name: "Timesheet September",
     file: {
       content: readFileSync("timesheet.csv"), // Uint8Array
       mimeType: "text/csv",
@@ -5466,7 +5636,7 @@ supportingDocuments: [
     },
   },
   // or a link instead of a file:
-  { reference: "AB-2026-14", description: "Order confirmation", url: "https://…/ab.pdf" },
+  { id: "AB-2026-14", name: "Order confirmation", url: "https://…/ab.pdf" },
 ],
 ```
 
@@ -5475,11 +5645,10 @@ in the PDF/A-3 where a person double-clicks it. Only the invoice XML is marked a
 attachments are marked as supplements. The page names them, so nobody has to think to look in the
 attachment pane.
 
-**And a few more:** `delivery` (`date`, `recipientName`, a deliver-to `address`, and `locationId` for
-a site number instead of an address), `payeeName` with `payeeIdentifier` and
-`payeeLegalRegistrationId` (when payment goes to someone other than the seller - a factor, say),
-`paidAmount` (already paid, subtracted to give the amount due) and `type` (`380` a commercial
-invoice, `381` a credit note).
+**And a few more:** `delivery` (`date`, and `shipTo` - the party delivered to, with `name`, `address`
+and `identifiers` for a site number), `payee` (a party like the seller, when payment goes to someone
+else - a factor, say), `paidAmount` (already paid, subtracted to give the amount due) and `type` (`380`
+a commercial invoice, `381` a credit note).
 
 ## Rounding to a clean payable
 
@@ -5553,26 +5722,28 @@ ever rejects it.
 await renderZugferd(invoice, { profile: "xrechnung" });
 ```
 
-The extra fields a complete XRechnung needs, in one place:
+The extra fields a complete XRechnung needs, in one place (changed in rc.2):
 
 ```ts
 const invoice: Invoice = {
   // ... the usual fields ...
   buyerReference: "04011000-12345-34", // Leitweg-ID (BT-10)
-  dueDate: "2026-07-05",
   seller: {
     name: "Northwind GmbH",
     vatId: "DE265013614",
-    electronicAddress: "billing@northwind.de", // BT-34
-    contact: { name: "A. Schmidt", phone: "+49 30 123456", email: "billing@northwind.de" },
+    electronicAddress: { id: "billing@northwind.de", scheme: "EM" }, // BT-34
+    contacts: [{ name: "A. Schmidt", phone: "+49 30 123456", email: "billing@northwind.de" }],
     address: { line1: "Hauptstrasse 1", city: "Berlin", postCode: "10115", country: "DE" },
   },
   buyer: {
     name: "Bundesamt fuer Beschaffung",
-    electronicAddress: "einkauf@behoerde.de", // BT-49
+    electronicAddress: { id: "einkauf@behoerde.de", scheme: "EM" }, // BT-49
     address: { city: "Bonn", postCode: "53113", country: "DE" },
   },
-  payment: { iban: "DE89370400440532013000", terms: "Payable within 30 days." },
+  payment: {
+    means: [{ code: "58", account: { iban: "DE89370400440532013000" } }],
+    terms: [{ dueDate: "2026-07-05", description: "Payable within 30 days." }],
+  },
   // ... lines ...
 };
 ```
@@ -5699,24 +5870,24 @@ You need the essentials. Everything else you add only if your case calls for it.
 
 | Field                                         | What it adds                    |
 | --------------------------------------------- | ------------------------------- |
-| `dueDate`, `payment` (IBAN, terms)            | payment details                 |
-| `notes`, `purchaseOrderRef`, `contractRef`    | references                      |
+| `payment` (`means` - the IBAN, `terms` - due) | payment details                 |
+| `notes`, `purchaseOrder`, `contract`          | references                      |
 | `allowancesCharges`                           | document discounts / surcharges |
-| `paidAmount`, `payeeName`, `delivery`, `type` | the long tail                   |
+| `paidAmount`, `payee`, `delivery`, `type`     | the long tail                   |
 
 **XRechnung (German B2G) additionally requires**
 
-| Field                                      | What it is            |
-| ------------------------------------------ | --------------------- |
-| `buyerReference`                           | the Leitweg-ID        |
-| `seller` / `buyer` `.electronicAddress`    | electronic addresses  |
-| `seller.contact` (name, phone, email)      | a reachable contact   |
-| `dueDate` or `payment.terms`, plus an IBAN | due date + how to pay |
+| Field                                                   | What it is            |
+| ------------------------------------------------------- | --------------------- |
+| `buyerReference`                                        | the Leitweg-ID        |
+| `seller` / `buyer` `.electronicAddress`                 | electronic addresses  |
+| `seller.contacts` (name, phone, email)                  | a reachable contact   |
+| `payment.terms` (due date or description), plus an IBAN | due date + how to pay |
 
 If an XRechnung is missing any of these, the library tells you by field name - see
 [Validation](/docs/invoicing/validation).
 
-## A complete invoice
+## A complete invoice (changed in rc.2)
 
 Paste this into `invoice.ts`, run `npx tsx invoice.ts`, and you get `invoice.pdf` and `invoice.xml`.
 
@@ -5728,14 +5899,13 @@ const invoice: Invoice = {
   number: "INV-001",
   issueDate: "2026-06-21",
   currency: "EUR",
-  dueDate: "2026-07-05",
-  purchaseOrderRef: "PO-7782",
-  notes: ["Thank you for your business."],
+  purchaseOrder: { id: "PO-7782" },
+  notes: [{ text: "Thank you for your business." }],
   seller: {
     name: "Northwind GmbH",
     vatId: "DE265013614",
     address: { line1: "Hauptstrasse 1", city: "Berlin", postCode: "10115", country: "DE" },
-    contact: { name: "A. Schmidt", email: "billing@northwind.de", phone: "+49 30 123456" },
+    contacts: [{ name: "A. Schmidt", email: "billing@northwind.de", phone: "+49 30 123456" }],
   },
   buyer: {
     name: "Globex Ltd",
@@ -5768,10 +5938,13 @@ const invoice: Invoice = {
     { isCharge: true, amount: 12, reason: "Shipping", vat: { category: "S", ratePercent: 19 } },
   ],
   payment: {
-    iban: "DE89370400440532013000",
-    bic: "COBADEFFXXX",
-    accountName: "Northwind GmbH",
-    terms: "Payable within 14 days, net.",
+    means: [
+      {
+        code: "58", // SEPA credit transfer
+        account: { iban: "DE89370400440532013000", bic: "COBADEFFXXX", name: "Northwind GmbH" },
+      },
+    ],
+    terms: [{ dueDate: "2026-07-05", description: "Payable within 14 days, net." }],
   },
 };
 
@@ -5977,6 +6150,89 @@ import { computeInvoice, toDecimalString } from "@jasy/e-invoice";
 
 const totals = computeInvoice(invoice);
 Text(`Total ${toDecimalString(totals.grandTotal)} EUR`);
+```
+
+---
+
+Source: https://jasy.dev/docs/invoicing/reading
+Summary: Read any e-invoice - a ZUGFeRD or Factur-X PDF, or the XRechnung, Peppol or EN 16931 XML in CII or UBL - into one typed object. What to pay, by when, to which account, in one call.
+
+# Reading invoices (since rc.2)
+
+`readInvoice` takes an e-invoice you **received** - a ZUGFeRD or Factur-X PDF, or the XML of an
+XRechnung, a Peppol or any EN 16931 invoice, in CII or UBL - and hands back the same `Invoice` object
+you [write](/docs/invoicing/invoice-model) with. Every profile, from Minimum to Extended.
+
+```ts
+import { readFileSync } from "node:fs";
+import { readInvoice } from "@jasy/e-invoice";
+
+const { invoice, due, profile, syntax, warnings } = await readInvoice(readFileSync("invoice.pdf"));
+
+invoice.number; // "INV-2026-0042"
+invoice.seller.name; // who sent it
+invoice.lines; // every line, as the file states it
+```
+
+## What to pay
+
+The answer to "who do I pay, how much, by when, to which account" is spread over five places of the
+standard. `due` gathers it:
+
+```ts
+if (due) {
+  due.amount; // 377.38 - the amount due (BT-115)
+  due.currency; // "EUR"
+  due.dueDate; // "2026-09-08"
+  due.payee; // who is paid: the payee, else the seller
+  due.accounts; // [{ iban, bic, name }] - where to transfer to
+  due.reference; // what to put on the transfer
+  due.directDebit; // mandate and creditor id, when it is collected
+  due.cashDiscounts; // Skonto: percent, deadline, discount, the amount then due
+}
+```
+
+`due` is absent only when the file states no amount due and its lines do not give one either.
+
+## A received invoice is what it states
+
+The figures are taken **as written**: the totals, every line net, the VAT breakdown. Nothing is
+recomputed - a Minimum invoice has no lines to compute from, and valid invoices exist whose line nets
+are a cent off price times quantity. Whether the figures add up is the official rules' question:
+run `jasy validate` (see [Validation](/docs/invoicing/validation)).
+
+## Nothing is dropped silently
+
+- `warnings` - what the reader noticed, each with a stable `code`: a value that does not parse
+  (`invalid-value`), a mandatory term the file lacks (`missing-term`), a profile the PDF and the XML
+  disagree on (`profile-mismatch`), and a few more.
+- `extras` - every value no standard gives a place, with its path and line in the XML. A producer's
+  own extension ends up here, never in a wrong field and never lost.
+
+`readInvoice` throws only when there is no invoice to read (`NotAnInvoiceError`) or the XML is
+damaged (`XmlSyntaxError`, with line and column).
+
+## Write it again, or convert it
+
+What you read, you can write: `toCII` and `toUBL` take the same object, so converting an XRechnung
+from UBL to CII is two lines, and every figure the file states stays the same.
+
+```ts
+import { readInvoice, toCII, computeInvoice } from "@jasy/e-invoice";
+
+const { invoice } = await readInvoice(ublXml);
+const cii = toCII(invoice, computeInvoice(invoice), "xrechnung");
+```
+
+A field the target syntax has no place for - UBL holds one set of payment terms, CII has no
+third-party payments - is refused by name, never dropped.
+
+## In the terminal
+
+[`@jasy/cli`](/docs/cli) reads the same way:
+
+```bash
+npx @jasy/cli read invoice.pdf
 ```
 
 ---
