@@ -607,5 +607,12 @@
     "benchmark": "See the benchmark",
     "docs": "Get started",
     "how": "How we measured: the latest react-pdf from npm, pdftoppm to look at the result, veraPDF for PDF/A and PDF/UA. Every snippet on this page is the test."
+  },
+  "notice": {
+    "rc2": {
+      "title": "rc.2 breaking change for e-invoices:",
+      "text": "40 fields of the Invoice moved. A minimal invoice is not affected.",
+      "link": "Before and after, every field"
+    }
   }
 }

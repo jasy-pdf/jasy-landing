@@ -130,6 +130,7 @@ useSeoMeta({
 </script>
 
 <template>
+  <BreakingNotice />
   <article class="relative overflow-hidden">
     <div class="blueprint blueprint-fade pointer-events-none absolute inset-0" aria-hidden="true" />
 

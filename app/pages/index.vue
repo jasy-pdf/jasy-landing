@@ -9,6 +9,7 @@ useSeoMeta({ description, ogTitle: title, ogDescription: description, twitterTit
 </script>
 
 <template>
+  <BreakingNotice />
   <HeroSection />
   <FrameworksSection />
   <EInvoiceSection />

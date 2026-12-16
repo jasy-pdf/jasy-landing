@@ -625,5 +625,12 @@
     "benchmark": "Zum Benchmark",
     "docs": "Loslegen",
     "how": "Wie wir gemessen haben: das aktuelle react-pdf von npm, pdftoppm, um das Ergebnis anzusehen, veraPDF für PDF/A und PDF/UA. Jedes Snippet auf dieser Seite ist der Test."
+  },
+  "notice": {
+    "rc2": {
+      "title": "rc.2 mit Breaking Change bei E-Rechnungen:",
+      "text": "40 Felder der Invoice sind umgezogen. Eine minimale Rechnung ist nicht betroffen.",
+      "link": "Vorher und nachher, jedes Feld"
+    }
   }
 }
