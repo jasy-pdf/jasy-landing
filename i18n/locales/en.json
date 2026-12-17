@@ -614,5 +614,11 @@
       "text": "40 fields of the Invoice moved. A minimal invoice is not affected.",
       "link": "Before and after, every field"
     }
+  },
+  "cookie": {
+    "label": "Privacy notice",
+    "text": "Essential storage only. No tracking, no third-party cookies.",
+    "more": "Learn more",
+    "ok": "OK"
   }
 }

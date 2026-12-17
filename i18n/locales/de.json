@@ -632,5 +632,11 @@
       "text": "40 Felder der Invoice sind umgezogen. Eine minimale Rechnung ist nicht betroffen.",
       "link": "Vorher und nachher, jedes Feld"
     }
+  },
+  "cookie": {
+    "label": "Datenschutzhinweis",
+    "text": "Nur technisch notwendiger Speicher. Kein Tracking, keine Cookies von Dritten.",
+    "more": "Mehr erfahren",
+    "ok": "OK"
   }
 }
