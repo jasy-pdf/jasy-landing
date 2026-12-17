@@ -36,7 +36,7 @@ The strategic focus is **e-invoicing**: `@jasy/e-invoice` turns a typed `Invoice
 - [PDFs in Nuxt](https://jasy.dev/docs/nuxt): the zero-config Nuxt module, client or server
 - [PDFs in React](https://jasy.dev/docs/react): author documents as React components, rendered in the browser or on a server
 - [PDFs in Angular](https://jasy.dev/docs/angular): `provideJasy()`, `inject(JasyPdf)` and `pdfResource()` for a preview that follows your signals; fill existing PDF forms from an Angular form
-- [E-invoicing](https://jasy.dev/docs/invoicing): the Invoice model, ZUGFeRD/XRechnung profiles, validation, a complete example, your own layout, reading received invoices
+- [E-invoicing](https://jasy.dev/docs/invoicing): the Invoice model, ZUGFeRD/XRechnung/Factur-X Extended profiles, validation, a complete example, your own layout, reading received invoices
 - [E-invoicing: upgrading from rc.1](https://jasy.dev/docs/invoicing/migrate-rc2): 1.0.0-rc.2 renamed 40 `Invoice` fields - the complete table old -> new, and instructions for AI coding assistants to migrate code. Code written for rc.1 must be migrated with it; code for rc.2 and later uses only the new fields
 - [Germany's e-invoicing mandate](https://jasy.dev/e-rechnung) (German: [/de/e-rechnung](https://jasy.dev/de/e-rechnung)): the German B2B e-invoice mandate - receiving since 2025, issuing from 2027 (up to 800,000 EUR prior-year turnover: from 2028), formats, exceptions, with sources in the law
 - [CLI](https://jasy.dev/docs/cli): the `jasy` terminal tool to read, validate and export ZUGFeRD / XRechnung e-invoices
