@@ -5686,7 +5686,7 @@ the XML stay correct underneath, every time.
 ---
 
 Source: https://jasy.dev/docs/invoicing/profiles
-Summary: Two small choices with sensible defaults - ZUGFeRD or XRechnung, and the CII or UBL XML syntax.
+Summary: Two small choices with sensible defaults - ZUGFeRD, XRechnung or Factur-X Extended, and the CII or UBL XML syntax.
 
 # Profiles
 
@@ -5756,6 +5756,34 @@ import { xrechnungProblems } from "@jasy/e-invoice";
 const problems = xrechnungProblems(invoice); // string[] - empty means good to go
 ```
 
+## Factur-X Extended (since rc.2)
+
+```ts
+renderZugferd(invoice, { profile: "extended" }); // Factur-X Extended, CII
+```
+
+**Extended (`extended`)** is the Factur-X profile above EN-16931: every field of the model, logistics
+charges, and lines grouped under a line - a kit with its parts, a building section with its items. A
+line belongs to a group by its `parentId`:
+
+```ts
+const vat = { category: "S", ratePercent: 19 } as const;
+const lines = [
+  { id: "1", name: "Office starter kit" }, // the group: no quantity, no price
+  { id: "1.1", parentId: "1", name: "Desk lamp", quantity: 2, unit: "H87", netUnitPrice: 25, vat },
+  { id: "1.2", parentId: "1", name: "Notebook", quantity: 10, unit: "H87", netUnitPrice: 3, vat },
+];
+await renderZugferd({ ...invoice, lines }, { profile: "extended" }); // billed: 80.00 net
+```
+
+Only the lines inside are billed. The group states their sum, 80.00, and the paper prints it above
+them with its lines indented - so nobody adds it up twice. Which line is a group and which a billed
+detail is worked out for you; set `statusReasonCode: "INFORMATION"` only for a line that is shown and
+never billed.
+
+Extended is CII only - UBL has no Extended, and `toUBL` says so. EN 16931 and XRechnung still refuse an
+Extended field by name, so it never slips into a file that cannot hold it.
+
 ## CII or UBL?
 
 EN-16931 has two interchangeable XML syntaxes. You almost never have to think about this.
@@ -5779,8 +5807,8 @@ const cii = toCII(invoice, computed); // same XML renderZugferd embeds
 const ubl = toUBL(invoice, computed, "xrechnung"); // UBL, XRechnung CIUS
 ```
 
-Both accept the profile (`"en16931"` default, or `"xrechnung"`), so the guideline identifier inside the
-XML matches what you are filing.
+Both accept the profile (`"en16931"` default, or `"xrechnung"`; `toCII` also `"extended"`), so the
+guideline identifier inside the XML matches what you are filing.
 
 ---
 
